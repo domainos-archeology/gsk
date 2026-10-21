@@ -18,8 +18,9 @@ go install ./cmd/gsk/
 
 # Install the plugin into Ghidra:
 #   File -> Install Extensions -> + -> pick the zip from ghidra-plugin/dist/
-#   Restart Ghidra. In the project window, File -> Configure -> check "GhidraHTTP"
-#   if it isn't already enabled. The HTTP server starts on port 8080.
+#   Restart Ghidra. The plugin loads into the project window automatically
+#   (it is part of the "Utility" plugin package) and the HTTP server starts on
+#   port 8080. If it is not running, check File -> Configure -> Utility -> GhidraHTTP.
 
 # Open a project in Ghidra, then:
 gsk project list                 # every file in the project

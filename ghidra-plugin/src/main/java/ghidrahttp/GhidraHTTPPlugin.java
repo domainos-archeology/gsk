@@ -6,6 +6,7 @@ import docking.action.MenuData;
 import ghidra.app.plugin.PluginCategoryNames;
 import ghidra.framework.main.ApplicationLevelOnlyPlugin;
 import ghidra.framework.main.FrontEndService;
+import ghidra.framework.main.UtilityPluginPackage;
 import ghidra.framework.model.Project;
 import ghidra.framework.model.ProjectListener;
 import ghidra.framework.plugintool.Plugin;
@@ -21,13 +22,16 @@ import ghidra.util.Msg;
  * That means exactly one HTTP server per Ghidra session, and the server can address any
  * program in the open project, whether or not it is open in a CodeBrowser window.
  *
- * If the plugin does not show up automatically, enable it in the project window via
- * File -> Configure -> GhidraHTTP.
+ * The plugin is registered in Ghidra's "Utility" plugin package. The project window restores
+ * its plugins from the saved FrontEndTool.xml, which lists packages rather than classes, and
+ * only auto-installs newly discovered application-level plugins when that file does not exist
+ * yet. Every existing install already has the Utility package enabled, so living there means
+ * the plugin loads on the next restart without the user having to visit File -> Configure.
  */
 //@formatter:off
 @PluginInfo(
     status = PluginStatus.RELEASED,
-    packageName = "GhidraHTTP",
+    packageName = UtilityPluginPackage.NAME,
     category = PluginCategoryNames.COMMON,
     shortDescription = "HTTP API for Ghidra",
     description = "Provides an HTTP API server for remote access to Ghidra analysis features including decompilation, disassembly, cross-references, and more. Runs in the project window and can operate on every program in the project."
