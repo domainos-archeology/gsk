@@ -326,7 +326,7 @@ public class GhidraHTTPServer {
         sendResponse(exchange, statusCode, "Error: " + message);
     }
 
-    private Address parseAddress(Program program, String addressStr) {
+    Address parseAddress(Program program, String addressStr) {
         if (program == null) {
             return null;
         }

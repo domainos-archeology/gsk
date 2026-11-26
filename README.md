@@ -86,6 +86,12 @@ gsk program import <file>... --folder <project folder> [--analyze]
 gsk program analyze [path] [--save]   # auto-analysis (not "gsk analyze <address>")
 gsk job list | status <id> | wait <id> | cancel <id>
 gsk script run <script.java> [args...]  # run a Ghidra script on the -p program; see "Scripts" below
+gsk program set-language <path> --language ID --cspec ID --as <new name>
+                                      # Set Language on a copy; the original is untouched
+gsk project mkdir <folder>
+gsk project rename <path> <new name>  # refuses a name that is taken
+gsk project move <path> <folder>
+gsk doctor                            # is Ghidra reachable, and what does it have installed
 ```
 
 Programs opened with `gsk program open` are held open by the server and stay open until closed. Changes made through `gsk` are not saved automatically; use `gsk program save`, or save from Ghidra if the program is also open in a CodeBrowser.
@@ -120,6 +126,16 @@ gsk program import file --loader CoffLoader --loader-arg "Load Libraries From Di
 - An unknown loader option or a value the loader rejects fails the import instead of being ignored.
 - The file path is read by the Ghidra process, so the file must be on the machine Ghidra runs on.
 
+### Memory blocks
+
+```bash
+gsk memorymap                                   # list blocks
+gsk memory add <name> <addr> --file F [--file-offset O] [--length L] [--perms rwx]
+gsk memory add <name> <addr> --length L         # uninitialized
+gsk memory move <block> <new start>             # needs the program closed in every CodeBrowser
+gsk memory rename <block> <new name>
+```
+
 ### Scripts
 
 ```bash
@@ -147,6 +163,7 @@ gsk memorymap                         # memory blocks with permissions (rwx) and
 gsk function list                     # list all functions
 gsk function get <address>            # info for one function
 gsk function current                  # whichever function is selected in Ghidra
+gsk function create <address> [name]  # where analysis missed one; --from <file> for a list
 gsk search <query>                    # search functions by name
 gsk analyze <address>                 # decompile + disassemble + xrefs in one shot
 gsk decompile <address>               # C pseudocode
@@ -159,6 +176,7 @@ gsk disassemble <address>             # assembly listing
 gsk rename <address> <new_name>
 gsk prototype <address> "int foo(char *buf, int len)"
 gsk vartype <func_addr> <var> <type>
+gsk varname <func_addr> <old> <new>   # rename a parameter or local as the decompiler shows it
 gsk comment decompiler <address> "note about this block"
 gsk comment disassembly <address> "note on this instruction"
 ```

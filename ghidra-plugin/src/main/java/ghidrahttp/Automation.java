@@ -68,6 +68,7 @@ class Automation {
         server.createContext("/job", this::handleJob);
         server.createContext("/jobs", this::handleJobs);
         server.createContext("/job_cancel", this::handleJobCancel);
+        new ProgramOps(http, registry, jobs).register(server);
     }
 
     void shutdown() {
@@ -414,6 +415,28 @@ class Automation {
                         "\": " + arg.second);
                 }
                 out.add(new Pair<>(match.getArg(), arg.second));
+            }
+            // Raw Binary keeps Length at the whole file when only an offset is given, and then
+            // rejects the pair. An offset alone means "from there to the end".
+            Option offsetOpt = null;
+            Option lengthOpt = null;
+            boolean lengthGiven = false;
+            for (Option option : options) {
+                if (option.getName().equals("File Offset")) {
+                    offsetOpt = option;
+                } else if (option.getName().equals("Length")) {
+                    lengthOpt = option;
+                }
+            }
+            for (Pair<String, String> o : out) {
+                lengthGiven |= lengthOpt != null && o.first.equals(lengthOpt.getArg());
+            }
+            if (offsetOpt != null && lengthOpt != null && !lengthGiven &&
+                offsetOpt.getValue() instanceof ghidra.app.util.HexLong off &&
+                off.longValue() > 0 && off.longValue() < file.length()) {
+                String rest = "0x" + Long.toHexString(file.length() - off.longValue());
+                lengthOpt.parseAndSetValueByType(rest, addrFactory);
+                out.add(new Pair<>(lengthOpt.getArg(), rest));
             }
             String problem = loader.validateOptions(provider, spec, options, null);
             if (problem != null) {

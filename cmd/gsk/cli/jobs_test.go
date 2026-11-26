@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -225,5 +226,129 @@ func TestRunScriptSendsArgsInOrder(t *testing.T) {
 		if got, ok := form[k]; !ok || got != v {
 			t.Errorf("form[%q] = %q (present %v), want %q", k, got, ok, v)
 		}
+	}
+}
+
+// formServer records the path and form of the last POST and replies with reply.
+func formServer(t *testing.T, reply string) (*GhidraClient, *string, *url.Values) {
+	var path string
+	var form url.Values
+	ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {
+		r.ParseForm()
+		path, form = r.URL.Path, r.PostForm
+		fmt.Fprint(w, reply)
+	})
+	t.Cleanup(ts.Close)
+	return clientFromTestServer(ts), &path, &form
+}
+
+func TestProgramOpsTargetTheSelectedProgram(t *testing.T) {
+	client, path, form := formServer(t, "ok\n")
+	client.WithProgram("/SR 10.2/sau7/invol")
+
+	if _, err := client.CreateFunction("0x1020a4c", "init_bcac"); err != nil {
+		t.Fatal(err)
+	}
+	if *path != "/create_function" || form.Get("program") != "/SR 10.2/sau7/invol" ||
+		form.Get("address") != "0x1020a4c" || form.Get("name") != "init_bcac" {
+		t.Errorf("create: path %s form %v", *path, *form)
+	}
+
+	if _, err := client.CreateFunctions("0x10 a\n0x20\n"); err != nil {
+		t.Fatal(err)
+	}
+	if form.Get("entries") != "0x10 a\n0x20\n" || form.Has("address") {
+		t.Errorf("create --from: form %v", *form)
+	}
+
+	if _, err := client.RenameVariable("0x1020a4c", "uVar1", "count"); err != nil {
+		t.Fatal(err)
+	}
+	if *path != "/rename_variable" || form.Get("old_name") != "uVar1" ||
+		form.Get("new_name") != "count" || form.Get("program") == "" {
+		t.Errorf("varname: path %s form %v", *path, *form)
+	}
+
+	_, err := client.AddMemoryBlock(BlockOptions{Name: "COLD", Address: "0x101400",
+		File: "/r/sau5/domain_os", Length: "0x800"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if *path != "/memory_add_block" || form.Get("file") != "/r/sau5/domain_os" ||
+		form.Get("length") != "0x800" || form.Has("file_offset") || form.Has("perms") {
+		t.Errorf("memory add: path %s form %v", *path, *form)
+	}
+}
+
+func TestProjectOpsIgnoreTheSelectedProgram(t *testing.T) {
+	client, path, form := formServer(t, "ok\n")
+	client.WithProgram("/some/other/program")
+
+	if _, err := client.ProjectRename("/SR 10.2/sau9/domain_os_new", "domain_os"); err != nil {
+		t.Fatal(err)
+	}
+	if *path != "/project_rename" || form.Get("path") != "/SR 10.2/sau9/domain_os_new" ||
+		form.Get("name") != "domain_os" || form.Has("program") {
+		t.Errorf("rename: path %s form %v", *path, *form)
+	}
+	if _, err := client.SetLanguage("/a/p", "68000:BE:32:MC68020", "apollo", "p-apollo"); err != nil {
+		t.Fatal(err)
+	}
+	if *path != "/set_language" || form.Get("program") != "/a/p" || form.Get("as") != "p-apollo" {
+		t.Errorf("set-language: path %s form %v", *path, *form)
+	}
+}
+
+func TestDoctor(t *testing.T) {
+	info := "api: 3\nghidra: 12.0\nmode: gui\njava: 21\ninstall: /g\nsettings: /s\n" +
+		"project: /p/work\nprograms_open: 2\njobs_active: 0\n" +
+		"loaders: Raw Binary, Apollo OBJ (pre-SR10 object module)\napollo_cspec: 68000:BE:32:MC68030\n"
+	cases := []struct {
+		name            string
+		health, info    string
+		infoStatus      int
+		usable          bool
+		want, mustNotBe string
+	}{
+		{"healthy", "OK", info, 200, true, "ok   compiler spec 'apollo' on: 68000:BE:32:MC68030", "FAIL"},
+		{"no project", "OK", strings.Replace(info, "/p/work", "(none open)", 1), 200, false,
+			"FAIL no project is open", ""},
+		{"no apollo", "OK", strings.Replace(strings.Replace(info, "68000:BE:32:MC68030", "(not installed)", 1),
+			", Apollo OBJ (pre-SR10 object module)", "", 1), 200, true,
+			"WARN compiler spec 'apollo' is not installed", "ok   Apollo OBJ"},
+		{"old plugin", "OK", "<h1>404 Not Found</h1>No context found for request", 404, true,
+			"WARN the plugin is an old one", "FAIL"},
+		{"other web server", "<html>hello</html>", "", 200, false, "not GhidraHTTP", "ok   "},
+	}
+	for _, c := range cases {
+		ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/health" {
+				fmt.Fprint(w, c.health)
+				return
+			}
+			w.WriteHeader(c.infoStatus)
+			fmt.Fprint(w, c.info)
+		})
+		var out bytes.Buffer
+		usable := runDoctor(clientFromTestServer(ts), "host:1", &out)
+		ts.Close()
+		if usable != c.usable {
+			t.Errorf("%s: usable = %v, want %v\n%s", c.name, usable, c.usable, out.String())
+		}
+		if !strings.Contains(out.String(), c.want) {
+			t.Errorf("%s: report lacks %q:\n%s", c.name, c.want, out.String())
+		}
+		if c.mustNotBe != "" && strings.Contains(out.String(), c.mustNotBe) {
+			t.Errorf("%s: report has %q:\n%s", c.name, c.mustNotBe, out.String())
+		}
+	}
+
+	// Nothing listening at all.
+	ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {})
+	client := clientFromTestServer(ts)
+	ts.Close()
+	var out bytes.Buffer
+	if runDoctor(client, "host:1", &out) || !strings.Contains(out.String(), "nothing is listening") {
+		t.Errorf("closed port: report = %s", out.String())
 	}
 }
