@@ -68,6 +68,23 @@ func (c *GhidraClient) AnalyzeProgram(program string, save bool) ([]byte, error)
 	return c.call(http.MethodPost, "/analyze_program", data)
 }
 
+// RunScript starts a job that runs a Ghidra script against a program and
+// returns the "job N" reply. script is an absolute path or a script name.
+func (c *GhidraClient) RunScript(program, script string, args []string, save bool) ([]byte, error) {
+	data := url.Values{}
+	data.Set("script", script)
+	for i, a := range args {
+		data.Set(fmt.Sprintf("arg.%d", i), a)
+	}
+	if program != "" {
+		data.Set("program", program)
+	}
+	if save {
+		data.Set("save", "true")
+	}
+	return c.call(http.MethodPost, "/run_script", data)
+}
+
 // parseLoaderArgs turns "Name=value" strings into a map.
 func parseLoaderArgs(args []string) (map[string]string, error) {
 	out := map[string]string{}

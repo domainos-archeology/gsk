@@ -85,6 +85,7 @@ gsk program import <file>... --folder <project folder> [--analyze]
                                       # import from disk; see "Importing" below
 gsk program analyze [path] [--save]   # auto-analysis (not "gsk analyze <address>")
 gsk job list | status <id> | wait <id> | cancel <id>
+gsk script run <script.java> [args...]  # run a Ghidra script on the -p program; see "Scripts" below
 ```
 
 Programs opened with `gsk program open` are held open by the server and stay open until closed. Changes made through `gsk` are not saved automatically; use `gsk program save`, or save from Ghidra if the program is also open in a CodeBrowser.
@@ -118,6 +119,19 @@ gsk program import file --loader CoffLoader --loader-arg "Load Libraries From Di
 - `--analyze` saves the program after analysis. `gsk program analyze` on its own does not save unless `--save` is given.
 - An unknown loader option or a value the loader rejects fails the import instead of being ignored.
 - The file path is read by the Ghidra process, so the file must be on the machine Ghidra runs on.
+
+### Scripts
+
+```bash
+gsk -p "/SR 10.2/sau7/domain_os" script run tools/ghidra/LayoutApolloRfc.java /path/to/domain_os.map
+gsk -p "/SR 10.2/sau7/invol" script run --save LayoutApolloRfc.java
+```
+
+- The script is a path to a GhidraScript `.java` file, or the name of a script already in one of Ghidra's script directories. A path needs no setup: its directory is added to Ghidra's script directories on first use, and Ghidra compiles it itself.
+- Arguments after the script go to the script (`getScriptArgs()`); gsk's own flags (`--save`, `--no-wait`) go before it.
+- The output is what the script prints. A failing script (compile error or exception) exits non-zero and its changes are rolled back.
+- A script must take its inputs from its arguments. `popup()` messages are printed instead of shown, but `askFile`/`askString`/... open a dialog in the Ghidra window and wait for a person.
+- Not saved unless `--save` is given.
 
 ### Orientation
 

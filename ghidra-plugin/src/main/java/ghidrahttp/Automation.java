@@ -64,6 +64,7 @@ class Automation {
         server.createContext("/import", this::handleImport);
         server.createContext("/import_probe", this::handleProbe);
         server.createContext("/analyze_program", this::handleAnalyze);
+        server.createContext("/run_script", this::handleRunScript);
         server.createContext("/job", this::handleJob);
         server.createContext("/jobs", this::handleJobs);
         server.createContext("/job_cancel", this::handleJobCancel);
@@ -528,6 +529,61 @@ class Automation {
                 j.println("Saved " + path);
             } else {
                 j.println("Not saved; run 'gsk program save' to keep the result");
+            }
+        });
+        started(exchange, job);
+    }
+
+    // ---- scripts ----
+
+    /**
+     * Run a Ghidra script against a program. "script" is an absolute path or the name of a
+     * script in Ghidra's script directories; "arg.0", "arg.1", ... are its arguments.
+     */
+    private void handleRunScript(HttpExchange exchange) throws IOException {
+        if (!"POST".equals(exchange.getRequestMethod())) {
+            http.sendError(exchange, 405, "Use POST");
+            return;
+        }
+        Map<String, String> p = params(exchange);
+        String scriptSpec = p.get("script");
+        if (scriptSpec == null || scriptSpec.isEmpty()) {
+            http.sendError(exchange, 400, "Missing 'script' parameter");
+            return;
+        }
+        generic.jar.ResourceFile source;
+        try {
+            source = ScriptRunner.locate(scriptSpec);
+        } catch (Jobs.JobFailure e) {
+            http.sendError(exchange, 404, e.getMessage());
+            return;
+        }
+        List<String> args = new ArrayList<>();
+        for (int i = 0; p.containsKey("arg." + i); i++) {
+            args.add(p.get("arg." + i));
+        }
+        Program program = http.resolveProgram(exchange, p);
+        if (program == null) {
+            return;
+        }
+        boolean save = isTrue(p.get("save"));
+        String path = ProgramRegistry.pathOf(program);
+        Jobs.Job job = jobs.submit("script", source.getName() + " on " + path, j -> {
+            if (program.isClosed()) {
+                throw new Jobs.JobFailure("Program was closed before the script started");
+            }
+            j.println("Running " + source.getAbsolutePath() + " on " + path);
+            ScriptRunner.run(j, source, args.toArray(new String[0]), program,
+                registry.getProject(), registry.toolFor(program));
+            if (j.monitor.isCancelled()) {
+                return;
+            }
+            j.println("Script finished");
+            if (save) {
+                registry.save(program);
+                j.println("Saved " + path);
+            } else if (program.isChanged()) {
+                j.println("Not saved; run 'gsk program save' to keep the changes");
             }
         });
         started(exchange, job);

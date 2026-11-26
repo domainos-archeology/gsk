@@ -197,3 +197,33 @@ func TestParseLoaderArgs(t *testing.T) {
 		}
 	}
 }
+
+func TestRunScriptSendsArgsInOrder(t *testing.T) {
+	var form map[string]string
+	ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {
+		r.ParseForm()
+		form = map[string]string{}
+		for k := range r.PostForm {
+			form[k] = r.PostForm.Get(k)
+		}
+		fmt.Fprint(w, "job 4\n")
+	})
+	defer ts.Close()
+	_, err := clientFromTestServer(ts).RunScript("/SR 10.2/sau7/domain_os",
+		"/t/LayoutApolloRfc.java", []string{"/r/sau7/domain_os.map", "", "x y"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"script": "/t/LayoutApolloRfc.java", "program": "/SR 10.2/sau7/domain_os",
+		"arg.0": "/r/sau7/domain_os.map", "arg.1": "", "arg.2": "x y",
+	}
+	if len(form) != len(want) {
+		t.Errorf("form = %v, want %v", form, want)
+	}
+	for k, v := range want {
+		if got, ok := form[k]; !ok || got != v {
+			t.Errorf("form[%q] = %q (present %v), want %q", k, got, ok, v)
+		}
+	}
+}
