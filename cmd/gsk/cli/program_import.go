@@ -1,0 +1,258 @@
+package cli
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"strings"
+
+	"github.com/spf13/cobra"
+)
+
+// ImportOptions describes one file import into the Ghidra project.
+type ImportOptions struct {
+	File       string            // absolute path, as the Ghidra process sees it
+	Folder     string            // project folder, created if missing
+	Name       string            // program name; empty means the file's name
+	Loader     string            // loader class name; empty lets Ghidra choose
+	Language   string            // language id, e.g. 68000:BE:32:MC68030
+	Cspec      string            // compiler spec id, e.g. apollo
+	LoaderArgs map[string]string // loader options by their Ghidra names
+	Analyze    bool              // run auto-analysis and save afterwards
+}
+
+func (o ImportOptions) values() url.Values {
+	data := url.Values{}
+	data.Set("file", o.File)
+	set := func(key, value string) {
+		if value != "" {
+			data.Set(key, value)
+		}
+	}
+	set("folder", o.Folder)
+	set("name", o.Name)
+	set("loader", o.Loader)
+	set("language", o.Language)
+	set("cspec", o.Cspec)
+	for k, v := range o.LoaderArgs {
+		data.Set("larg:"+k, v)
+	}
+	if o.Analyze {
+		data.Set("analyze", "true")
+	}
+	return data
+}
+
+// ImportFile starts an import job and returns the "job N" reply.
+func (c *GhidraClient) ImportFile(o ImportOptions) ([]byte, error) {
+	return c.call(http.MethodPost, "/import", o.values())
+}
+
+// ProbeFile reports which loaders accept a file, without importing it.
+func (c *GhidraClient) ProbeFile(file string) ([]byte, error) {
+	q := url.Values{}
+	q.Set("file", file)
+	return c.call(http.MethodGet, "/import_probe", q)
+}
+
+// AnalyzeProgram starts an auto-analysis job and returns the "job N" reply.
+func (c *GhidraClient) AnalyzeProgram(program string, save bool) ([]byte, error) {
+	data := url.Values{}
+	if program != "" {
+		data.Set("program", program)
+	}
+	if save {
+		data.Set("save", "true")
+	}
+	return c.call(http.MethodPost, "/analyze_program", data)
+}
+
+// parseLoaderArgs turns "Name=value" strings into a map.
+func parseLoaderArgs(args []string) (map[string]string, error) {
+	out := map[string]string{}
+	for _, a := range args {
+		k, v, ok := strings.Cut(a, "=")
+		if !ok || strings.TrimSpace(k) == "" {
+			return nil, fmt.Errorf("--loader-arg wants \"Name=value\", got %q", a)
+		}
+		out[strings.TrimSpace(k)] = v
+	}
+	return out, nil
+}
+
+var programImportCmd = &cobra.Command{
+	Use:   "import <file>...",
+	Short: "Import files from disk into the project as new programs",
+	Long: `Import one or more files into a project folder (created if missing). Each
+becomes a program named after the file, addressable right away with
+gsk -p "<folder>/<name>".
+
+Without --loader, Ghidra picks the loader and language as its import dialog
+would (an Apollo COFF comes in as MC68030 with the apollo compiler). Use
+"gsk program probe <file>" to see what it would pick and which options each
+loader takes.
+
+A raw image needs a language, and usually a base address:
+--base/--file-offset/--length/--block-name are the Raw Binary loader's
+options and select that loader. Any loader option can be given by its Ghidra
+name with --loader-arg "Name=value".
+
+An import never replaces anything: if the target name already exists the
+import is refused. Use --name to import beside it. The file path is read by
+the Ghidra process, so it must be on the machine Ghidra runs on.
+
+Examples:
+  gsk program import $R/com/cpf --folder "/SR 10.2/com" --analyze
+  gsk program import $R/lib/* --folder "/SR 10.2/lib"
+  gsk program import $R/sys/boot_shell --folder "/SR 10.2/sys" \
+      --language 68000:BE:32:MC68030 --cspec apollo --base 0x800000 --analyze
+  gsk program import $R/sau7/domain_os --folder "/SR 10.2/sau7" --name domain_os_raw \
+      --loader BinaryLoader --language 68000:BE:32:MC68030 --cspec apollo
+`,
+	Args: cobra.MinimumNArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		flags := cmd.Flags()
+		opts := ImportOptions{}
+		opts.Folder, _ = flags.GetString("folder")
+		opts.Name, _ = flags.GetString("name")
+		opts.Loader, _ = flags.GetString("loader")
+		opts.Language, _ = flags.GetString("language")
+		opts.Cspec, _ = flags.GetString("cspec")
+		opts.Analyze, _ = flags.GetBool("analyze")
+		noWait, _ := flags.GetBool("no-wait")
+		rawArgs, _ := flags.GetStringArray("loader-arg")
+
+		loaderArgs, err := parseLoaderArgs(rawArgs)
+		if err != nil {
+			fail(err)
+		}
+		raw := false
+		for flag, option := range map[string]string{
+			"base":        "Base Address",
+			"file-offset": "File Offset",
+			"length":      "Length",
+			"block-name":  "Block Name",
+		} {
+			if v, _ := flags.GetString(flag); v != "" {
+				loaderArgs[option] = v
+				raw = true
+			}
+		}
+		if raw {
+			if opts.Loader == "" {
+				opts.Loader = "BinaryLoader"
+			} else if opts.Loader != "BinaryLoader" {
+				fail(fmt.Errorf("--base, --file-offset, --length and --block-name are Raw Binary "+
+					"options; they cannot be used with --loader %s", opts.Loader))
+			}
+		}
+		if opts.Loader == "BinaryLoader" && opts.Language == "" {
+			fail(fmt.Errorf("a raw binary import needs --language (and usually --cspec)"))
+		}
+		opts.LoaderArgs = loaderArgs
+		if opts.Name != "" && len(args) > 1 {
+			fail(fmt.Errorf("--name can only be used when importing a single file"))
+		}
+
+		client := newClient()
+		failed := 0
+		for _, file := range args {
+			abs, err := filepath.Abs(file)
+			if err != nil {
+				fail(err)
+			}
+			one := opts
+			one.File = abs
+			if len(args) == 1 {
+				runJob(client, noWait, func() ([]byte, error) { return client.ImportFile(one) })
+				return
+			}
+			// A batch keeps going past a file that fails and reports at the end.
+			fmt.Printf("== %s\n", abs)
+			body, err := client.ImportFile(one)
+			if err == nil {
+				var id int
+				if id, err = parseJobID(body); err == nil {
+					if noWait {
+						fmt.Printf("job %d started\n", id)
+						continue
+					}
+					err = client.WaitJob(id, cmd.OutOrStdout(), cmd.ErrOrStderr())
+				}
+			}
+			if err != nil {
+				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %s: %v\n", abs, err)
+				failed++
+			}
+		}
+		if failed > 0 {
+			fail(fmt.Errorf("%d of %d imports failed", failed, len(args)))
+		}
+	},
+}
+
+var programProbeCmd = &cobra.Command{
+	Use:   "probe <file>",
+	Short: "Show how Ghidra would import a file, without importing it",
+	Long: `List every loader that accepts the file (the first is the one an import
+without --loader uses), the language/compiler pairs each offers, and each
+loader's options with their defaults. Nothing is added to the project.`,
+	Args: cobra.ExactArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		abs, err := filepath.Abs(args[0])
+		if err != nil {
+			fail(err)
+		}
+		body, err := newClient().ProbeFile(abs)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Print(string(body))
+	},
+}
+
+var programAnalyzeCmd = &cobra.Command{
+	Use:   "analyze [project-path]",
+	Short: "Run Ghidra's auto-analysis on a program",
+	Long: `Run auto-analysis over the whole program (Analysis > Auto Analyze in the
+GUI) with the program's current analysis options, and wait for it to finish.
+The program is the argument, or the one selected with --program.
+
+The result is not saved unless --save is given (or "gsk program save" run
+afterwards).
+
+This is not "gsk analyze <address>", which shows one function.`,
+	Args: cobra.MaximumNArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		save, _ := cmd.Flags().GetBool("save")
+		noWait, _ := cmd.Flags().GetBool("no-wait")
+		client := newClient()
+		program := client.program
+		if len(args) == 1 {
+			program = args[0]
+		}
+		runJob(client, noWait, func() ([]byte, error) { return client.AnalyzeProgram(program, save) })
+	},
+}
+
+func init() {
+	f := programImportCmd.Flags()
+	f.String("folder", "/", "Project folder to import into (created if missing)")
+	f.String("name", "", "Program name (default: the file's name); single file only")
+	f.String("loader", "", "Loader class name, e.g. BinaryLoader, CoffLoader, ApolloObjLoader (default: Ghidra's choice)")
+	f.String("language", "", "Language id, e.g. 68000:BE:32:MC68030")
+	f.String("cspec", "", "Compiler spec id, e.g. apollo")
+	f.StringArray("loader-arg", nil, "Loader option as \"Name=value\" (repeatable)")
+	f.String("base", "", "Raw binary: base address")
+	f.String("file-offset", "", "Raw binary: offset in the file to start at")
+	f.String("length", "", "Raw binary: number of bytes to import")
+	f.String("block-name", "", "Raw binary: name of the memory block")
+	f.Bool("analyze", false, "Run auto-analysis after the import and save the result")
+	f.Bool("no-wait", false, "Start the job and return its id instead of waiting")
+
+	programAnalyzeCmd.Flags().Bool("save", false, "Save the program when analysis finishes")
+	programAnalyzeCmd.Flags().Bool("no-wait", false, "Start the job and return its id instead of waiting")
+
+	programCmd.AddCommand(programImportCmd, programProbeCmd, programAnalyzeCmd)
+}

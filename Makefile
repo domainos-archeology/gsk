@@ -3,6 +3,7 @@
 # Usage:
 #   make build        - Download Ghidra (if needed) and build the plugin
 #   make plugin       - Build just the plugin (requires Ghidra already downloaded)
+#   make gsk          - Build the CLI into bin/gsk
 #   make download     - Download and extract Ghidra
 #   make test         - Run all tests (Go + Java)
 #   make test-go      - Run Go tests only
@@ -24,12 +25,20 @@ else
     DOWNLOAD_CMD = wget -O
 endif
 
-.PHONY: all build plugin download clean distclean check-ghidra info test test-go test-java test-cover
+GSK_BIN := bin/gsk
+
+.PHONY: all build gsk plugin download clean distclean check-ghidra info test test-go test-java test-cover
 
 all: build
 
 # Main build target - ensures Ghidra is downloaded, then builds plugin
 build: download plugin
+
+# Build the CLI
+gsk:
+	@mkdir -p $(dir $(GSK_BIN))
+	go build -o $(GSK_BIN) ./cmd/gsk
+	@echo "==> Built $(GSK_BIN)"
 
 # Download and extract Ghidra if not present
 download: $(GHIDRA_DIR)/.extracted

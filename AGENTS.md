@@ -23,7 +23,42 @@ gsk program list                      # open programs (active / server / tool:<n
 gsk program open <path> [--visible]   # open hidden, or also show in a CodeBrowser
 gsk program save [path]               # gsk changes are not saved automatically
 gsk program close <path> [--force]
+gsk program probe <file>              # which loaders/languages/options Ghidra offers for a file
+gsk program import <file>... --folder <project folder> [--analyze]
+                                      # import from disk; see "Importing" below
+gsk program analyze [path] [--save]   # auto-analysis (not "gsk analyze <address>")
+gsk job list | status <id> | wait <id> | cancel <id>
 ```
+
+### Importing and analysing
+
+Imports and auto-analysis run inside Ghidra as jobs, one at a time. The commands wait and print the job's output; `--no-wait` returns a job id for `gsk job wait`.
+
+```bash
+# Let Ghidra choose the loader and language (what the import dialog would pick)
+gsk program import /path/to/cmd --folder "/SR 10.2/com" --analyze
+
+# A whole directory's worth; a file that fails does not stop the rest
+gsk program import /path/to/lib/* --folder "/SR 10.2/lib"
+
+# A raw image: language, compiler and where it goes
+gsk program import boot_shell --folder "/SR 10.2/sys" \
+    --language 68000:BE:32:MC68030 --cspec apollo --base 0x800000 --analyze
+
+# Part of a file, as its own named block
+gsk program import domain_os --folder "/SR 10.2/sau7" --name domain_os-region \
+    --language 68000:BE:32:MC68030 --cspec apollo \
+    --base 0x3C400000 --file-offset 0xC00 --length 0xBA6E8 --block-name kernel
+
+# Force a loader, or set any loader option by the name "gsk program probe" shows
+gsk program import file --loader CoffLoader --loader-arg "Load Libraries From Disk=false"
+```
+
+- The program lands at `<folder>/<file name>` (`--name` to change it) and can be used at once with `gsk -p`.
+- An import never replaces anything. If the name exists the import is refused; import beside it with `--name`.
+- `--analyze` saves the program after analysis. `gsk program analyze` on its own does not save unless `--save` is given.
+- An unknown loader option or a value the loader rejects fails the import instead of being ignored.
+- The file path is read by the Ghidra process, so the file must be on the machine Ghidra runs on.
 
 ### Orientation -- start here
 ```bash
@@ -105,7 +140,7 @@ gsk equate delete FOO
 ```bash
 gsk namespace list
 gsk class list
-gsk import list [--filter libc]
+gsk import list [--filter libc]       # imported symbols; files are imported with "gsk program import"
 gsk export list [--filter main]
 ```
 

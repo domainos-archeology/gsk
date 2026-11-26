@@ -62,13 +62,25 @@ public class ProgramRegistry {
     /** Programs this registry opened, keyed by project path. */
     private final Map<String, Program> opened = new LinkedHashMap<>();
 
+    /** Set when there is no project window to ask: the headless server's project. */
+    private final Project fixedProject;
+
     public ProgramRegistry(PluginTool tool) {
+        this(tool, null);
+    }
+
+    /** A registry over one given project, for running without the Ghidra GUI. */
+    public ProgramRegistry(PluginTool tool, Project fixedProject) {
         this.tool = tool;
+        this.fixedProject = fixedProject;
     }
 
     // ---- project access ----
 
     public Project getProject() {
+        if (fixedProject != null) {
+            return fixedProject;
+        }
         Project project = tool != null ? tool.getProject() : null;
         if (project == null) {
             project = AppInfo.getActiveProject();

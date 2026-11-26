@@ -47,6 +47,7 @@ public class GhidraHTTPServer {
     private final PluginTool tool;
     private final ProgramRegistry registry;
     private HttpServer server;
+    private Automation automation;
     private boolean running = false;
 
     // Change tracking, per program. Keyed by identity so shared instances collapse.
@@ -61,10 +62,13 @@ public class GhidraHTTPServer {
 
     public void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(port), 0);
-        server.setExecutor(Executors.newFixedThreadPool(4));
+        // Cached rather than fixed: job polls hold a request open while they wait.
+        server.setExecutor(Executors.newCachedThreadPool());
 
         // Register all endpoints
         registerEndpoints();
+        automation = new Automation(this, registry);
+        automation.register(server);
 
         server.start();
         running = true;
@@ -74,6 +78,10 @@ public class GhidraHTTPServer {
     public void stop() {
         if (server != null) {
             server.stop(0);
+            if (automation != null) {
+                automation.shutdown();
+                automation = null;
+            }
             running = false;
             Msg.info(this, "GhidraHTTP server stopped");
         }
@@ -95,7 +103,7 @@ public class GhidraHTTPServer {
      * params (query string or form body) and falls back to the query string for POSTs. On
      * failure sends an error response and returns null, so callers can simply return.
      */
-    private Program resolveProgram(HttpExchange exchange, Map<String, String> params) throws IOException {
+    Program resolveProgram(HttpExchange exchange, Map<String, String> params) throws IOException {
         String spec = params != null ? params.get("program") : null;
         if (spec == null || spec.isEmpty()) {
             spec = parseQueryString(exchange.getRequestURI().getQuery()).get("program");
@@ -276,7 +284,7 @@ public class GhidraHTTPServer {
     }
 
     // Utility methods
-    private Map<String, String> parseQueryString(String query) {
+    Map<String, String> parseQueryString(String query) {
         Map<String, String> params = new HashMap<>();
         if (query == null || query.isEmpty()) {
             return params;
@@ -293,7 +301,7 @@ public class GhidraHTTPServer {
         return params;
     }
 
-    private Map<String, String> parseFormData(HttpExchange exchange) throws IOException {
+    Map<String, String> parseFormData(HttpExchange exchange) throws IOException {
         InputStreamReader isr = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8);
         BufferedReader br = new BufferedReader(isr);
         StringBuilder sb = new StringBuilder();
@@ -304,7 +312,7 @@ public class GhidraHTTPServer {
         return parseQueryString(sb.toString());
     }
 
-    private void sendResponse(HttpExchange exchange, int statusCode, String response) throws IOException {
+    void sendResponse(HttpExchange exchange, int statusCode, String response) throws IOException {
         byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=utf-8");
         exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
@@ -314,7 +322,7 @@ public class GhidraHTTPServer {
         }
     }
 
-    private void sendError(HttpExchange exchange, int statusCode, String message) throws IOException {
+    void sendError(HttpExchange exchange, int statusCode, String message) throws IOException {
         sendResponse(exchange, statusCode, "Error: " + message);
     }
 
@@ -2876,7 +2884,7 @@ public class GhidraHTTPServer {
                 }
             }
             DomainFile df = program.getDomainFile();
-            if (df != null && tool.getToolServices() != null) {
+            if (df != null && tool != null && tool.getToolServices() != null) {
                 Swing.runNow(() -> tool.getToolServices().launchDefaultTool(List.of(df)));
                 return "launched default tool";
             }

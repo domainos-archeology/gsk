@@ -9,7 +9,15 @@ import (
 
 var importCmd = &cobra.Command{
 	Use:   "import",
-	Short: "Import operations (external/library symbols)",
+	Short: "Imported (external/library) symbols; to import a file use 'gsk program import'",
+	Args:  cobra.ArbitraryArgs,
+	Run: func(cmd *cobra.Command, args []string) {
+		if len(args) > 0 {
+			fail(fmt.Errorf("'gsk import' is about imported symbols (gsk import list); " +
+				"to import a file into the project use: gsk program import <file>"))
+		}
+		cmd.Help()
+	},
 }
 
 var listImportsCmd = &cobra.Command{

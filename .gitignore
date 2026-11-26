@@ -11,3 +11,6 @@ ghidra-plugin/dist/
 # Test coverage
 coverage.out
 coverage.html
+
+# Built CLI (make gsk)
+bin/
