@@ -232,10 +232,12 @@ class ProgramOps {
             throw new Failure(409, "inside the body of " + inside.getName() + " at " +
                 inside.getEntryPoint());
         }
+        String cleared = "";
         if (program.getListing().getInstructionAt(addr) == null) {
             if (program.getListing().getDefinedDataContaining(addr) != null) {
                 throw new Failure(409, "defined data is here; clear it first (gsk data clear)");
             }
+            cleared = clearMisalignedCode(program, addr);
             new DisassembleCommand(addr, null, true).applyTo(program, TaskMonitor.DUMMY);
             if (program.getListing().getInstructionAt(addr) == null) {
                 throw new Failure(422, "the bytes here do not disassemble");
@@ -247,7 +249,43 @@ class ProgramOps {
             throw new Failure(422, "could not create a function: " + cmd.getStatusMsg());
         }
         Function f = cmd.getFunction();
-        return "created " + f.getName() + " (" + f.getBody().getNumAddresses() + " bytes)";
+        return "created " + f.getName() + " (" + f.getBody().getNumAddresses() + " bytes)" +
+            cleared;
+    }
+
+    /**
+     * Analysis sometimes disassembles a data word that sits just before a routine (a constant
+     * pool entry, padding), and the instruction it makes runs over the routine's first bytes,
+     * so nothing can be disassembled at the real entry. If an instruction straddles addr and
+     * belongs to no function, clear it and the instructions that only follow from it by
+     * falling through, so the entry can be disassembled; code the real routine reaches is
+     * disassembled again from there. Returns a note for the reply, or "" if nothing was in
+     * the way.
+     */
+    private String clearMisalignedCode(Program program, Address addr) throws Failure {
+        ghidra.program.model.listing.Listing listing = program.getListing();
+        ghidra.program.model.listing.Instruction first = listing.getInstructionContaining(addr);
+        if (first == null) {
+            return "";
+        }
+        Address start = first.getMinAddress();
+        Address end = first.getMaxAddress();
+        ghidra.program.model.listing.Instruction ins = first;
+        for (int n = 0; ins != null && n < 4096; n++) {
+            Function owner = program.getFunctionManager().getFunctionContaining(ins.getMinAddress());
+            if (owner != null) {
+                if (ins == first) {
+                    throw new Failure(409, "an instruction at " + start + " runs over this " +
+                        "address and belongs to " + owner.getName() + " at " + owner.getEntryPoint());
+                }
+                break;
+            }
+            end = ins.getMaxAddress();
+            Address next = ins.getFallThrough();
+            ins = next != null && next.equals(end.next()) ? listing.getInstructionAt(next) : null;
+        }
+        listing.clearCodeUnits(start, end, false);
+        return "; cleared misaligned instructions " + start + "-" + end + " first";
     }
 
     // ---- memory blocks ----
