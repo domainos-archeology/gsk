@@ -361,8 +361,18 @@ func runDoctor(client *GhidraClient, server string, out io.Writer) bool {
 
 	body, err := client.ServerInfo()
 	if err != nil {
-		fmt.Fprintln(out, "WARN the plugin is an old one: it has no import, analysis, script or")
-		fmt.Fprintln(out, "     housekeeping commands. Install the current plugin and restart Ghidra.")
+		// No /server_info: older than API level 3. The first import-capable plugin
+		// had the job endpoints, so /jobs tells the two older generations apart.
+		if _, jobsErr := client.ListJobs(); jobsErr == nil {
+			fmt.Fprintln(out, "WARN the plugin has import, probe, analyze and job, but is older than this gsk:")
+			fmt.Fprintln(out, "     script run, function create, memory, set-language, project")
+			fmt.Fprintln(out, "     mkdir/rename/move and varname will say 'plugin too old'.")
+		} else {
+			fmt.Fprintln(out, "WARN the plugin predates import: only the reading and annotation commands")
+			fmt.Fprintln(out, "     work (no import, analyze, script run, function create, memory,")
+			fmt.Fprintln(out, "     set-language, project mkdir/rename/move, varname).")
+		}
+		fmt.Fprintln(out, "     Install the current plugin (Ghidra closed) and restart Ghidra for the rest.")
 		return true
 	}
 	info := map[string]string{}

@@ -316,8 +316,8 @@ func TestDoctor(t *testing.T) {
 		{"no apollo", "OK", strings.Replace(strings.Replace(info, "68000:BE:32:MC68030", "(not installed)", 1),
 			", Apollo OBJ (pre-SR10 object module)", "", 1), 200, true,
 			"WARN compiler spec 'apollo' is not installed", "ok   Apollo OBJ"},
-		{"old plugin", "OK", "<h1>404 Not Found</h1>No context found for request", 404, true,
-			"WARN the plugin is an old one", "FAIL"},
+		{"plugin before import", "OK", "<h1>404 Not Found</h1>No context found for request", 404, true,
+			"WARN the plugin predates import", "FAIL"},
 		{"other web server", "<html>hello</html>", "", 200, false, "not GhidraHTTP", "ok   "},
 	}
 	for _, c := range cases {
@@ -350,5 +350,29 @@ func TestDoctor(t *testing.T) {
 	var out bytes.Buffer
 	if runDoctor(client, "host:1", &out) || !strings.Contains(out.String(), "nothing is listening") {
 		t.Errorf("closed port: report = %s", out.String())
+	}
+}
+
+func TestDoctorPluginWithImportButNoServerInfo(t *testing.T) {
+	ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/health":
+			fmt.Fprint(w, "OK")
+		case "/jobs":
+			fmt.Fprint(w, "No jobs\n")
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			fmt.Fprint(w, "<h1>404 Not Found</h1>No context found for request")
+		}
+	})
+	defer ts.Close()
+	var out bytes.Buffer
+	if !runDoctor(clientFromTestServer(ts), "host:1", &out) {
+		t.Errorf("an older but working plugin should count as usable:\n%s", out.String())
+	}
+	report := out.String()
+	if !strings.Contains(report, "has import, probe, analyze and job") ||
+		!strings.Contains(report, "script run") || strings.Contains(report, "predates import") {
+		t.Errorf("report should name what is present and what is missing:\n%s", report)
 	}
 }
