@@ -387,6 +387,19 @@ class ProgramOps {
         if (existing != null) {
             existing.setParentNamespace(ns);
             existing.setName(name, SourceType.IMPORTED);
+            // A loader makes functions at symbols with a one-address body; give it the
+            // routine's code, as for a new one.
+            if (existing.getBody().getNumAddresses() < codeLen) {
+                new DisassembleCommand(start, body, true).applyTo(program, TaskMonitor.DUMMY);
+                ghidra.program.model.address.AddressSet reached = reachedIn(listing, body);
+                if (!reached.isEmpty()) {
+                    try {
+                        existing.setBody(reached);
+                    } catch (ghidra.program.database.function.OverlappingFunctionException e) {
+                        // another function claims part of it: keep the body it has
+                    }
+                }
+            }
             result = "named";
         } else {
             Function inside = program.getFunctionManager().getFunctionContaining(start);
@@ -399,10 +412,7 @@ class ProgramOps {
                 throw new Failure(422, "the bytes here do not disassemble");
             }
             // The body is what disassembly reached inside the routine's code range.
-            ghidra.program.model.address.AddressSet reached = new ghidra.program.model.address.AddressSet();
-            for (ghidra.program.model.listing.Instruction ins : listing.getInstructions(body, true)) {
-                reached.add(ins.getMinAddress(), ins.getMaxAddress());
-            }
+            ghidra.program.model.address.AddressSet reached = reachedIn(listing, body);
             Function fn = program.getFunctionManager().createFunction(name, ns, start, reached,
                 SourceType.IMPORTED);
             result = "created " + fn.getName(true);
@@ -423,6 +433,16 @@ class ProgramOps {
             throw new Failure(400, "this program's language has no A5 register");
         }
         program.getProgramContext().setValue(reg, start, end, java.math.BigInteger.valueOf(a5));
+    }
+
+    private static ghidra.program.model.address.AddressSet reachedIn(
+            ghidra.program.model.listing.Listing listing,
+            ghidra.program.model.address.AddressSetView range) {
+        ghidra.program.model.address.AddressSet reached = new ghidra.program.model.address.AddressSet();
+        for (ghidra.program.model.listing.Instruction ins : listing.getInstructions(range, true)) {
+            reached.add(ins.getMinAddress(), ins.getMaxAddress());
+        }
+        return reached;
     }
 
     /** Clear code units in [start, end] that belong to no function. */
