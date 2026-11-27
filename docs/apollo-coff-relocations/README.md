@@ -56,11 +56,11 @@ also took in relocations against undefined externals with an addend
 (`_ctype_+1` in a C program's .data); those fields hold only the addend, and
 adding the EXTERNAL stub's address to them is right.
 
-Already in the owner's project and affected: /etc/invol (388 in .text), the
-/lib batch (all 30 libraries), and from /com aqdev, db, edsd, ftp, ios_test,
-login, prf, send_alarm, tcpstat and telnet (not all of these were imported).
-Files whose relocations are all in .aptv (cpf, crf, date, ...) were not
-affected.
+35 of them were in the owner's project on 2026-11-27 (`docs/affected-in-project.tsv`):
+/etc/invol (388 in .text), 28 of the 30 /lib programs, and from /com aqdev,
+edsd, ios_test, login, prf and send_alarm. /com db, ftp, tcpstat and telnet are
+affected but had not been imported. Files whose relocations are all in .aptv
+(cpf, crf, date, ...) were not affected.
 
 Most of the affected files have them only in .unwind, .data, .rwdi and
 .blocks (wrong data pointers, unwind and block tables); the ones with .text
