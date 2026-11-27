@@ -27,6 +27,9 @@ gsk program probe <file>              # which loaders/languages/options Ghidra o
 gsk program import <file>... --folder <project folder> [--analyze]
                                       # import from disk; see "Importing" below
 gsk program analyze [path] [--save]   # auto-analysis (not "gsk analyze <address>")
+gsk analyze --all --json [--function F] [--range lo-hi] [--decompile]
+                                      # one JSON object per function, for tools; no decompiler by default
+gsk xrefs dump [--function F] [--range lo-hi]   # every reference as TSV
 gsk job list | status <id> | wait <id> | cancel <id>
 gsk script run <script.java> [args...]  # run a Ghidra script on the -p program; see "Scripts" below
 gsk program set-language <path> --language ID --cspec ID --as <new name>
@@ -65,6 +68,8 @@ gsk program import file --loader CoffLoader --loader-arg "Load Libraries From Di
 - An import never replaces anything. If the name exists the import is refused; import beside it with `--name`.
 - `--analyze` saves the program after analysis. `gsk program analyze` on its own does not save unless `--save` is given.
 - An unknown loader option or a value the loader rejects fails the import instead of being ignored.
+- Apollo COFF files: `--names-from-blocks` reads the file's `.blocks` routine table and, before analysis, makes every routine a function with its code as the body, named in a namespace after its unit (`chn::wt`), with a plate comment (level, enclosing routine, unit, code length, A5), the unit's A5 set so A5-relative operands resolve, its constant pool marked as data so analysis never disassembles it, and each transfer-vector slot named after its external.
+- Every import of an Apollo COFF file checks that each relocated word that already held a linked address still matches the file, and warns if not (the relocation bug in docs/apollo-coff-relocations).
 - The file path is read by the Ghidra process, so the file must be on the machine Ghidra runs on.
 
 ### Memory blocks

@@ -1,4 +1,8 @@
-# Apollo COFF imports: relocated words are doubled
+# Apollo COFF imports: relocated words were doubled
+
+**Fixed** in `apollo/plugin` (ApolloCoffRelocationHandler) on 2026-11-27; this
+records the defect, which files it hit, and the programs imported before the
+fix.
 
 Found 2026-11-27 while checking a report that the gsk import of /com/ios_test
 showed `lea 0x20004` where the file has 0x10004.
@@ -41,25 +45,42 @@ still resolves an undefined (value 0) symbol to its EXTERNAL stub.
 
 ## How many files
 
-Every Apollo COFF file whose relocations include a non-zero field: 562 in
-the SR10.2 install. The list, with counts per section, is
-`affected-sr10.2.tsv` beside this file (path, count, sections; `$R` is
-`sr10.2-install/install/ri.apollo.os.v.10.2`), made by `find_affected.py`:
+Every Apollo COFF file with a relocation of a non-zero field against a
+defined symbol: 256 in the SR10.2 install, listed with counts per section in
+`affected-sr10.2.tsv` beside this file, made by `find_affected.py`:
 
     python3 -I docs/apollo-coff-relocations/find_affected.py $R > affected-sr10.2.tsv
 
- Already in the owner's project and affected,
-as far as I can see from source's notes: /etc/invol (388 in .text), the
-/lib batch (all 30), and from /com at least aqdev, db, ftp, login, prf,
-send_alarm, tcpstat, telnet, vctl, edsd and ios_test. Files with relocations
-only in .aptv (cpf, crf, date, ...) are not affected.
+(`$R` is `sr10.2-install/install/ri.apollo.os.v.10.2`.) A first count of 562
+also took in relocations against undefined externals with an addend
+(`_ctype_+1` in a C program's .data); those fields hold only the addend, and
+adding the EXTERNAL stub's address to them is right.
+
+Already in the owner's project and affected: /etc/invol (388 in .text), the
+/lib batch (all 30 libraries), and from /com aqdev, db, edsd, ftp, ios_test,
+login, prf, send_alarm, tcpstat and telnet (not all of these were imported).
+Files whose relocations are all in .aptv (cpf, crf, date, ...) were not
+affected.
 
 Most of the affected files have them only in .unwind, .data, .rwdi and
 .blocks (wrong data pointers, unwind and block tables); the ones with .text
 relocations (ios_test, edsd, /etc/invol, stackd, Xapollo, mkapr, ...) also
-have wrong operand addresses in code, which is what the worker saw.
+have wrong operand addresses in code.
 
-## Stopgap that works today
+## The fix
+
+`ApolloCoffRelocationHandler` now stores `field + (load address - link-time
+value)`, the link-time value being the symbol's value in the COFF symbol table
+(0 for an undefined symbol). Checked by importing all 256 files into a scratch
+project with the fixed plugin: gsk's import check (below) reports every
+relocated word equal to the file's on all 256. With the old plugin it warns on
+each of them (ios_test: 673 of 673 words).
+
+gsk checks this on every import of an Apollo COFF file: each word a
+relocation against a defined symbol covers is compared with the file, and a
+difference is reported as a warning.
+
+## Stopgap (before the fix)
 
 `scripts/apollo-coff-relocations/UndoDoubledApolloRelocations.java` (in its own
 folder: Ghidra compiles every .java in a script's folder) puts back the file's
