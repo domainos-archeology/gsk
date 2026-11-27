@@ -2,7 +2,6 @@ package ghidrahttp;
 
 import ghidra.GhidraApplicationLayout;
 import ghidra.GhidraLaunchable;
-import ghidra.app.script.GhidraScriptUtil;
 import ghidra.base.project.GhidraProject;
 import ghidra.framework.Application;
 import ghidra.framework.HeadlessGhidraApplicationConfiguration;
@@ -63,9 +62,6 @@ public class HeadlessServer implements GhidraLaunchable {
             System.exit(1);
             return;
         }
-
-        // Scripts need the OSGi bundle host; in the GUI the Script Manager owns it.
-        GhidraScriptUtil.acquireBundleHostReference();
 
         ProgramRegistry registry = new ProgramRegistry(null, project.getProject());
         GhidraHTTPServer server = new GhidraHTTPServer(port, null, registry);

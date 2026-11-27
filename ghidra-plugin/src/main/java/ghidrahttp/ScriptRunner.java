@@ -92,15 +92,19 @@ class ScriptRunner {
 
     static void run(Jobs.Job job, ResourceFile source, String[] args, Program program,
             Project project, PluginTool tool) throws Exception {
-        GhidraScriptProvider provider = GhidraScriptUtil.getProvider(source);
-        if (provider == null) {
-            throw new Jobs.JobFailure("Ghidra has no script support for " + source.getName() +
-                " (Java scripts end in .java)");
-        }
         PrintWriter writer = new PrintWriter(new JobWriter(job), true);
 
+        // The bundle host must exist before the providers are asked for: the Java provider
+        // takes the host when it is constructed, and the providers are created once and
+        // cached. With no Script Manager open (a project window with no CodeBrowser) the host
+        // only exists while someone holds a reference.
         BundleHost host = GhidraScriptUtil.acquireBundleHostReference();
         try {
+            GhidraScriptProvider provider = GhidraScriptUtil.getProvider(source);
+            if (provider == null) {
+                throw new Jobs.JobFailure("Ghidra has no script support for " + source.getName() +
+                    " (Java scripts end in .java)");
+            }
             ResourceFile dir = source.getParentFile();
             GhidraBundle bundle = host.getGhidraBundle(dir);
             if (bundle == null) {
