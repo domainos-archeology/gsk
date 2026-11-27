@@ -5,14 +5,16 @@
 #   apollo/install.sh [GHIDRA_ROOT]      (default: $(brew --prefix ghidra)/libexec)
 #
 # What it installs:
-#   - Base.jar with CoffMachineType knowing 0x197 (base-patch/), from the
-#     prebuilt kit in kit-20261105/ (not in git), unless already identical;
+#   - Base.jar with CoffMachineType knowing 0x197: built from the stock jar
+#     by base-patch/build-base-jar.sh, unless it already knows it;
 #   - the 68000 language files (languages/): the apollo compiler spec on every
 #     variant and the COFF opinion that picks it;
 #   - the ApolloPlugin extension, the newest zip in plugin/dist/
 #     (build it with: cd apollo/plugin && GHIDRA_INSTALL_DIR=... gradle buildExtension).
 # A brew upgrade or reinstall undoes the first two; run this again (12.0 only).
 set -eu
+[ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(cat "$HOME/Library/ghidra/ghidra_12.0_PUBLIC/java_home.save" 2>/dev/null || true)
+export JAVA_HOME
 here=$(cd "$(dirname "$0")" && pwd)
 root=${1:-$(brew --prefix ghidra)/libexec}
 grep -q '^application.version=12.0$' "$root/Ghidra/application.properties" ||
@@ -24,11 +26,12 @@ zip=$(ls -t "$here"/plugin/dist/*_ApolloPlugin.zip 2>/dev/null | head -1)
 [ -n "$zip" ] || { echo "no ApolloPlugin zip in $here/plugin/dist; build it first" >&2; exit 1; }
 
 jar=$root/Ghidra/Features/Base/lib/Base.jar
-kitjar=$here/kit-20261105/Base.jar
-if ! cmp -s "$jar" "$kitjar"; then
-	[ -f "$kitjar" ] || { echo "missing $kitjar (the patched Base.jar)" >&2; exit 1; }
+if unzip -p "$jar" ghidra/app/util/bin/format/coff/CoffMachineType.class | grep -q 'IMAGE_FILE_MACHINE_APOLLO'; then
+	echo "Base.jar already knows Apollo COFF"
+else
 	[ -f "$jar.orig" ] || cp "$jar" "$jar.orig"
-	cp "$kitjar" "$jar"
+	"$here/base-patch/build-base-jar.sh" "$root" "$jar.new"
+	mv "$jar.new" "$jar"
 	echo "installed patched Base.jar"
 fi
 lang=$root/Ghidra/Processors/68000/data/languages

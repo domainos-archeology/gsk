@@ -26,9 +26,16 @@ the OBJ loader) stays on that branch.
 
 `kit-20261105/` (not in git) is the install kit the source space built from that
 branch on 2026-11-05: the patched `Base.jar` (22 MB), the language files, the
-ApolloPlugin zip as installed on 2026-11-06, and its `install.sh`. The patched
-`Base.jar` is still needed: rebuilding it means building Ghidra's Base module
-from the fork with `base-patch/` applied.
+ApolloPlugin zip as installed on 2026-11-06, and its `install.sh`. It is a
+record; nothing here needs it.
+
+The patched `Base.jar` differs from Ghidra 12.0's own only in
+`CoffMachineType.class` (checked entry by entry against the kit's), so it is
+rebuilt from the stock jar rather than kept: `base-patch/build-base-jar.sh`
+compiles `CoffMachineType.java` from the install's `Base-src.zip` with
+`CoffMachineType.patch` applied and puts the class into a copy of the stock
+`Base.jar`. `install.sh` does this itself when the installed jar lacks the
+Apollo machine type.
 
 ## Building and installing
 
