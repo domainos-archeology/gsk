@@ -381,6 +381,8 @@ func TestUnitNamespace(t *testing.T) {
 	for in, want := range map[string]string{
 		"//us/us/com/fu/src/chn.pas": "chn", "history.pas": "history", "/a/b/x.ins.pas": "x",
 		"": "", "plain": "plain",
+		"//us/us/com/swt/system/dseepool/src/edstr.rat/h0001d59c.002.ftn": "edstr",
+		"/x/swtcl.rat/h1.ftn": "swtcl", "/x/notrat/h1.ftn": "h1",
 	} {
 		if got := unitNamespace(in); got != want {
 			t.Errorf("unitNamespace(%q) = %q, want %q", in, got, want)

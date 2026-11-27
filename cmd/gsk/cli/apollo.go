@@ -20,8 +20,17 @@ import (
 
 // unitNamespace names a unit's namespace after its source file's base name:
 // "//us/us/com/fu/src/chn.pas" -> "chn".
+//
+// A FORTRAN unit generated from Ratfor names the generated file inside a
+// directory named after the Ratfor source
+// (".../src/edstr.rat/h0001d59c.002.ftn"); its namespace is the Ratfor
+// source's base name ("edstr"), not the generated file's.
 func unitNamespace(source string) string {
-	base := path.Base(strings.ReplaceAll(source, "\\", "/"))
+	clean := strings.ReplaceAll(source, "\\", "/")
+	if dir := path.Dir(clean); strings.HasSuffix(strings.ToLower(dir), ".rat") {
+		clean = dir
+	}
+	base := path.Base(clean)
 	if i := strings.IndexByte(base, '.'); i > 0 {
 		base = base[:i]
 	}
