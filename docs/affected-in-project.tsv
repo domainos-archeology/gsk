@@ -1,0 +1,36 @@
+program	wrong_words	sections
+/SR 10.2/com/aqdev	13	.unwind:4 .rwdi:5 .blocks:4
+/SR 10.2/com/edsd	113	.text:88 .unwind:14 .rwdi:3 .blocks:8
+/SR 10.2/com/ios_test	673	.text:476 .unwind:101 .rwdi:79 .blocks:17
+/SR 10.2/com/login	27	.unwind:7 .rwdi:12 .blocks:8
+/SR 10.2/com/prf	583	.unwind:79 .data:2 .rwdi:490 .blocks:12
+/SR 10.2/com/send_alarm	201	.unwind:69 .rwdi:116 .blocks:16
+/SR 10.2/etc/invol	569	.text:388 .unwind:117 .rwdi:32 .blocks:32
+/SR 10.2/lib/awslib	1340	.unwind:343 .rwdi:900 .blocks:97
+/SR 10.2/lib/clib	1910	.unwind:534 .data:664 .rwdi:404 .blocks:308
+/SR 10.2/lib/dblib	518	.unwind:198 .data:16 .rwdi:263 .blocks:41
+/SR 10.2/lib/ddslib	1801	.unwind:397 .data:404 .rwdi:855 .blocks:145
+/SR 10.2/lib/dialoglib	4094	.unwind:664 .rwdi:3252 .blocks:178
+/SR 10.2/lib/ftnlib	716	.unwind:224 .data:9 .blocks:96 .rwdi:387
+/SR 10.2/lib/gprlib	7228	.unwind:1322 .data:6 .blocks:984 .rwdi:4916
+/SR 10.2/lib/kslib	816	.unwind:246 .data:12 .rwdi:476 .blocks:82
+/SR 10.2/lib/libc	3363	.unwind:642 .data:1553 .rwdi:297 .blocks:871
+/SR 10.2/lib/libnsl	408	.unwind:42 .data:248 .blocks:118
+/SR 10.2/lib/libresolv	240	.unwind:43 .data:106 .rwdi:43 .blocks:48
+/SR 10.2/lib/pbu_int_lib	42	.unwind:27 .rwdi:11 .blocks:4
+/SR 10.2/lib/pbulib	123	.unwind:48 .rwdi:66 .blocks:9
+/SR 10.2/lib/pmlib	3557	.unwind:1345 .data:124 .blocks:255 .rwdi:1833
+/SR 10.2/lib/prflib	1024	.unwind:263 .data:479 .rwdi:174 .blocks:108
+/SR 10.2/lib/rgylib	1343	.unwind:301 .data:14 .rwdi:859 .blocks:169
+/SR 10.2/lib/streams	6817	.unwind:1470 .data:905 .rwdi:3839 .blocks:603
+/SR 10.2/lib/swtlib	1774	.unwind:595 .rwdi:1062 .blocks:117
+/SR 10.2/lib/syslib	1834	.unwind:517 .data:205 .blocks:411 .rwdi:701
+/SR 10.2/lib/syslib.460	1546	.unwind:521 .data:166 .blocks:394 .rwdi:465
+/SR 10.2/lib/syslib.881	1608	.unwind:558 .data:170 .blocks:404 .rwdi:476
+/SR 10.2/lib/syslib.peb	1592	.unwind:485 .data:200 .blocks:449 .rwdi:458
+/SR 10.2/lib/tfp	700	.unwind:247 .rwdi:423 .blocks:30
+/SR 10.2/lib/trait_type_lib	191	.unwind:70 .rwdi:106 .blocks:15
+/SR 10.2/lib/x11lib	4067	.unwind:574 .data:2531 .rwdi:36 .blocks:926
+/SR 10.2/lib/x11paslib	1255	.unwind:469 .data:782 .blocks:4
+/SR 10.2/lib/xawlib	2821	.unwind:434 .data:1830 .rwdi:361 .blocks:196
+/SR 10.2/lib/xtlib	2903	.unwind:558 .data:1906 .rwdi:256 .blocks:183
