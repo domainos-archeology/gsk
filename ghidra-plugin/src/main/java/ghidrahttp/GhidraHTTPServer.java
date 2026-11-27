@@ -106,7 +106,7 @@ public class GhidraHTTPServer {
     Program resolveProgram(HttpExchange exchange, Map<String, String> params) throws IOException {
         String spec = params != null ? params.get("program") : null;
         if (spec == null || spec.isEmpty()) {
-            spec = parseQueryString(exchange.getRequestURI().getQuery()).get("program");
+            spec = parseQueryString(exchange.getRequestURI().getRawQuery()).get("program");
         }
         try {
             Program program = registry.resolve(spec);
@@ -401,7 +401,7 @@ public class GhidraHTTPServer {
     private class DecompileFunctionHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -427,7 +427,7 @@ public class GhidraHTTPServer {
     private class DisassembleFunctionHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -453,7 +453,7 @@ public class GhidraHTTPServer {
     private class GetFunctionByAddressHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -482,7 +482,7 @@ public class GhidraHTTPServer {
     private class GetCurrentFunctionHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -513,7 +513,7 @@ public class GhidraHTTPServer {
     private class GetCurrentAddressHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -538,7 +538,7 @@ public class GhidraHTTPServer {
     private class ListFunctionsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -560,7 +560,7 @@ public class GhidraHTTPServer {
     private class XrefsToHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -609,7 +609,7 @@ public class GhidraHTTPServer {
     private class XrefsFromHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -658,7 +658,7 @@ public class GhidraHTTPServer {
     private class StringsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -699,7 +699,7 @@ public class GhidraHTTPServer {
     private class SearchFunctionsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -742,7 +742,7 @@ public class GhidraHTTPServer {
     private class ChangesSinceHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1088,7 +1088,7 @@ public class GhidraHTTPServer {
     private class ListTypesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1127,7 +1127,7 @@ public class GhidraHTTPServer {
     private class GetTypeHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1153,7 +1153,7 @@ public class GhidraHTTPServer {
     private class SearchTypesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1362,7 +1362,7 @@ public class GhidraHTTPServer {
     private class ListEquatesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1397,7 +1397,7 @@ public class GhidraHTTPServer {
     private class GetEquateHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1577,7 +1577,7 @@ public class GhidraHTTPServer {
     private class ListLabelsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1767,7 +1767,7 @@ public class GhidraHTTPServer {
     private class ListNamespacesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1810,7 +1810,7 @@ public class GhidraHTTPServer {
     private class ListClassesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1853,7 +1853,7 @@ public class GhidraHTTPServer {
     private class ListImportsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1897,7 +1897,7 @@ public class GhidraHTTPServer {
     private class ListExportsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -1941,7 +1941,7 @@ public class GhidraHTTPServer {
     private class ReadMemoryHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -2044,7 +2044,7 @@ public class GhidraHTTPServer {
     private class GetDataHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -2219,7 +2219,7 @@ public class GhidraHTTPServer {
     private class ProgramInfoHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -2244,7 +2244,7 @@ public class GhidraHTTPServer {
     private class ListMemoryBlocksHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -2291,7 +2291,7 @@ public class GhidraHTTPServer {
     private class ListBookmarksHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;
@@ -2812,7 +2812,7 @@ public class GhidraHTTPServer {
     private class ListProjectHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            Map<String, String> params = parseQueryString(exchange.getRequestURI().getQuery());
+            Map<String, String> params = parseQueryString(exchange.getRequestURI().getRawQuery());
             String folder = params.get("folder");
             boolean recursive = !"false".equalsIgnoreCase(params.get("recursive"));
             boolean programsOnly = "true".equalsIgnoreCase(params.get("programs_only"));
@@ -2854,7 +2854,7 @@ public class GhidraHTTPServer {
         public void handle(HttpExchange exchange) throws IOException {
             Map<String, String> params = "POST".equals(exchange.getRequestMethod())
                 ? parseFormData(exchange)
-                : parseQueryString(exchange.getRequestURI().getQuery());
+                : parseQueryString(exchange.getRequestURI().getRawQuery());
             String spec = params.get("program");
             if (spec == null || spec.isEmpty()) {
                 sendError(exchange, 400, "Missing 'program' parameter");
@@ -2897,7 +2897,7 @@ public class GhidraHTTPServer {
         public void handle(HttpExchange exchange) throws IOException {
             Map<String, String> params = "POST".equals(exchange.getRequestMethod())
                 ? parseFormData(exchange)
-                : parseQueryString(exchange.getRequestURI().getQuery());
+                : parseQueryString(exchange.getRequestURI().getRawQuery());
             String spec = params.get("program");
             if (spec == null || spec.isEmpty()) {
                 sendError(exchange, 400, "Missing 'program' parameter");
@@ -2919,7 +2919,7 @@ public class GhidraHTTPServer {
         public void handle(HttpExchange exchange) throws IOException {
             Map<String, String> params = "POST".equals(exchange.getRequestMethod())
                 ? parseFormData(exchange)
-                : parseQueryString(exchange.getRequestURI().getQuery());
+                : parseQueryString(exchange.getRequestURI().getRawQuery());
             Program program = resolveProgram(exchange, params);
             if (program == null) {
                 return;

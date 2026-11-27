@@ -52,6 +52,7 @@ type Reloc struct {
 	VAddr   uint32
 	Symbol  string // symbol name, "" if the index is not in the table
 	Type    uint16
+	Defined bool   // the symbol is defined in a section (not an undefined external)
 }
 
 // File is a parsed Apollo COFF file.
@@ -64,6 +65,7 @@ type File struct {
 	Sections []Section
 	Symbols  []Symbol
 	symName  map[int]string
+	symSect  map[int]int16
 }
 
 // IsApolloCOFF reports whether the first bytes look like an Apollo COFF file.
@@ -98,7 +100,7 @@ func Parse(path string, d []byte) (f *File, err error) {
 	}
 	be := binary.BigEndian
 	f = &File{Path: path, Data: d, Magic: be.Uint16(d), Flags: be.Uint16(d[18:]),
-		symName: map[int]string{}}
+		symName: map[int]string{}, symSect: map[int]int16{}}
 	nscns := int(be.Uint16(d[2:]))
 	symptr := be.Uint32(d[8:])
 	nsyms := int(be.Uint32(d[12:]))
@@ -141,6 +143,7 @@ func Parse(path string, d []byte) (f *File, err error) {
 			SectNum: int16(be.Uint16(e[12:])), Class: e[16], Aux: d[o+18 : auxEnd]}
 		f.Symbols = append(f.Symbols, sym)
 		f.symName[i] = sym.Name
+		f.symSect[i] = sym.SectNum
 		i += 1 + naux
 	}
 	return f, nil
@@ -175,9 +178,10 @@ func (f *File) Relocations() []Reloc {
 				break
 			}
 			e := f.Data[o : o+10]
+			si := int(binary.BigEndian.Uint32(e[4:]))
 			out = append(out, Reloc{Section: s.Name, VAddr: binary.BigEndian.Uint32(e),
-				Symbol: f.symName[int(binary.BigEndian.Uint32(e[4:]))],
-				Type:   binary.BigEndian.Uint16(e[8:])})
+				Symbol: f.symName[si], Type: binary.BigEndian.Uint16(e[8:]),
+				Defined: f.symSect[si] != 0})
 		}
 	}
 	return out
@@ -218,6 +222,8 @@ type Routine struct {
 	Address uint32 // start
 	Length  uint32 // code length; 0 for a symbol
 	Unit    string // the unit's source file, if known
+	A5      uint32 // the unit's data base for this routine's code section
+	HasA5   bool
 }
 
 // Unit is one compilation unit of .blocks.
@@ -394,8 +400,10 @@ func (f *File) Units() (units []Unit, err error) {
 			}
 		}
 		isCodeCell := map[int]bool{}
-		for _, c := range where {
+		codeIndex := map[int]int{} // cell number -> index in code
+		for j, c := range where {
 			isCodeCell[c] = true
+			codeIndex[c] = j
 		}
 
 		// Source file: the string record after the file record (tag 0x1B), or
@@ -474,9 +482,13 @@ func (f *File) Units() (units []Unit, err error) {
 			if b[r] != 0x04 || !isCodeCell[cell] {
 				return nil, fmt.Errorf("%s: .blocks record not understood at +0x%X", f.Path, r)
 			}
-			u.Routines = append(u.Routines, Routine{Name: nameOf(r), Level: level[r],
+			rt := Routine{Name: nameOf(r), Level: level[r],
 				Parent: parentName(r), Address: cells[cell-1] + u32(r+30), Length: u32(r + 24),
-				Unit: source})
+				Unit: source}
+			if j, ok := codeIndex[cell]; ok && j < len(code) && code[j].HasA5 {
+				rt.A5, rt.HasA5 = code[j].A5, true
+			}
+			u.Routines = append(u.Routines, rt)
 		}
 		if len(u.Routines) == 0 {
 			for _, fs := range fsyms {
@@ -554,12 +566,18 @@ type LinkedReloc struct {
 	Want uint32 // the file's word
 }
 
-// LinkedRelocations returns the relocations whose field in the file is not
-// zero, for sections that have bytes in the file. Loaded at its linked
-// addresses, a correct import leaves each of these words as the file has it.
+// LinkedRelocations returns the relocations against a defined symbol whose
+// field in the file is not zero, for sections that have bytes in the file.
+// The linker has already put the symbol's address in such a field, so loaded
+// at its linked addresses a correct import leaves the word as the file has it.
+// (A relocation against an undefined symbol holds only an addend, which the
+// loader rightly adds to the symbol's EXTERNAL stub: _ctype_+1.)
 func (f *File) LinkedRelocations() []LinkedReloc {
 	var out []LinkedReloc
 	for _, r := range f.Relocations() {
+		if !r.Defined {
+			continue
+		}
 		if w, ok := f.WordAt(r.VAddr); ok && w != 0 {
 			out = append(out, LinkedReloc{Reloc: r, Want: w})
 		}

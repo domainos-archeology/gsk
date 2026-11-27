@@ -69,6 +69,7 @@ class Automation {
         server.createContext("/jobs", this::handleJobs);
         server.createContext("/job_cancel", this::handleJobCancel);
         new ProgramOps(http, registry, jobs).register(server);
+        new Dumps(http, registry).register(server);
     }
 
     void shutdown() {
@@ -82,7 +83,7 @@ class Automation {
     private Map<String, String> params(HttpExchange exchange) throws IOException {
         return "POST".equals(exchange.getRequestMethod())
             ? http.parseFormData(exchange)
-            : http.parseQueryString(exchange.getRequestURI().getQuery());
+            : http.parseQueryString(exchange.getRequestURI().getRawQuery());
     }
 
     private static boolean isTrue(String s) {

@@ -103,8 +103,27 @@ func routineTable(f *apollocoff.File) (string, []string, error) {
 			plate = append(plate, "the image's entry point")
 		}
 		clean := func(s string) string { return strings.NewReplacer("\t", " ", "\n", " ").Replace(s) }
-		fmt.Fprintf(&b, "0x%x\t0x%x\t%s\t%s\t%s\t%s\n", r.Address, codeLen, pool,
-			clean(unitNamespace(r.Unit)), clean(r.Name), strings.Join(plate, `\n`))
+		a5 := ""
+		if r.HasA5 {
+			a5 = fmt.Sprintf("0x%x", r.A5)
+			plate = append(plate, fmt.Sprintf("A5 = 0x%X", r.A5))
+		}
+		fmt.Fprintf(&b, "0x%x\t0x%x\t%s\t%s\t%s\t%s\t%s\n", r.Address, codeLen, pool,
+			clean(unitNamespace(r.Unit)), clean(r.Name), strings.Join(plate, `\n`), a5)
+	}
+	// The transfer vector: each 6-byte "jmp abs.l" slot of .aptv is relocated
+	// against one external; name the slot after it (the reloc covers the
+	// jmp's operand, 2 bytes into the slot).
+	if aptv := f.Section(".aptv"); aptv != nil {
+		for _, r := range f.Relocations() {
+			if r.Section != ".aptv" || r.Symbol == "" || r.VAddr < aptv.VAddr+2 {
+				continue
+			}
+			slot := r.VAddr - 2
+			fmt.Fprintf(&b, "0x%x\t0x6\t\t\t%s\t%s\t\n", slot,
+				strings.NewReplacer("\t", " ", "\n", " ").Replace(r.Symbol),
+				"transfer vector slot: jmp to the external "+r.Symbol)
+		}
 	}
 	if f.Entry != 0 && !atEntry && len(routines) > 0 {
 		warnings = append(warnings, fmt.Sprintf("no routine in .blocks starts at the image's entry point 0x%X", f.Entry))

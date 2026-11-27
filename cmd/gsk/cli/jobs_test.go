@@ -407,3 +407,29 @@ func TestReportRelocCheck(t *testing.T) {
 		t.Errorf("report = %q", out.String())
 	}
 }
+
+func TestStreamCopiesAndReportsErrors(t *testing.T) {
+	ts := testServerWithHandler(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("program") != "/p+q" || r.URL.Query().Get("range") != "0x10-0x20" {
+			t.Errorf("query = %s", r.URL.RawQuery)
+		}
+		fmt.Fprint(w, "{\"name\":\"a\"}\n{\"name\":\"b\"}\n")
+	})
+	defer ts.Close()
+	var out bytes.Buffer
+	q := url.Values{}
+	q.Set("range", "0x10-0x20")
+	if err := clientFromTestServer(ts).WithProgram("/p+q").stream("/dump_functions", q, &out); err != nil {
+		t.Fatal(err)
+	}
+	if out.String() != "{\"name\":\"a\"}\n{\"name\":\"b\"}\n" {
+		t.Errorf("out = %q", out.String())
+	}
+
+	old := testServer(t, "", "<h1>404 Not Found</h1>No context found for request", http.StatusNotFound)
+	defer old.Close()
+	err := clientFromTestServer(old).stream("/xrefs_dump", url.Values{}, &out)
+	if err == nil || !strings.Contains(err.Error(), "too old") {
+		t.Errorf("err = %v", err)
+	}
+}

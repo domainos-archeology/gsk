@@ -56,7 +56,7 @@ import java.util.TreeSet;
 class ProgramOps {
 
     /** Bumped when endpoints are added, so a client can tell how new the plugin is. */
-    static final int API_LEVEL = 4;
+    static final int API_LEVEL = 5;
 
     private final GhidraHTTPServer http;
     private final ProgramRegistry registry;
@@ -295,7 +295,7 @@ class ProgramOps {
      * Define routines from a table the caller read out of the file (an Apollo COFF .blocks):
      * one tab-separated line per routine in "routines":
      *
-     *   address  code_length  pool_end  namespace  name  plate
+     *   address  code_length  pool_end  namespace  name  plate  [a5]
      *
      * For each: the routine's code [address, address+code_length) is disassembled (no further)
      * and made a function with that body, named name in namespace (created under the global
@@ -329,6 +329,9 @@ class ProgramOps {
                         Address poolEnd = f[2].isEmpty() ? null : address(program, f[2]);
                         String plate = f.length > 5 ? f[5].replace("\\n", "\n") : "";
                         String r = defineRoutine(program, start, codeLen, poolEnd, f[3], f[4], plate);
+                        if (f.length > 6 && !f[6].isEmpty()) {
+                            setA5(program, start, start.add(codeLen - 1), number(f[6], "A5"));
+                        }
                         if (r.startsWith("created")) {
                             created++;
                         } else {
@@ -408,6 +411,18 @@ class ProgramOps {
             listing.setComment(start, ghidra.program.model.listing.CommentType.PLATE, plate);
         }
         return result;
+    }
+
+    /**
+     * Tell Ghidra the routine's A5 (its unit's data base), so analysis and the decompiler
+     * resolve (d,A5) operands to the cells and statics they address.
+     */
+    private void setA5(Program program, Address start, Address end, long a5) throws Exception {
+        ghidra.program.model.lang.Register reg = program.getRegister("A5");
+        if (reg == null) {
+            throw new Failure(400, "this program's language has no A5 register");
+        }
+        program.getProgramContext().setValue(reg, start, end, java.math.BigInteger.valueOf(a5));
     }
 
     /** Clear code units in [start, end] that belong to no function. */
