@@ -219,6 +219,8 @@ public class ApolloObjLoader extends AbstractProgramWrapperLoader {
 			createRoutines();
 			monitor.checkCancelled();
 			createStubs();
+			monitor.setMessage("Apollo OBJ: literals");
+			markLiterals();
 			markCells();
 			markStart();
 			markHeaders();
@@ -592,6 +594,79 @@ public class ApolloObjLoader extends AbstractProgramWrapperLoader {
 					obj.indexName(r.a5Section), r.a5Offset, r.a5How));
 			}
 			return sb.toString();
+		}
+
+		// -- literal data after a routine's code
+		/**
+		 * A routine's line record gives its code length; the bytes from there to the next
+		 * routine are its literals (strings, constants, case tables), which analysis would
+		 * otherwise disassemble. Make them data: runs of four or more printable characters
+		 * (with a NUL after them, if there is one) as char arrays, the rest as byte arrays.
+		 * Ranges that already hold code or data are left alone.
+		 */
+		void markLiterals() throws Exception {
+			int marked = 0;
+			for (ApolloObj.Routine r : obj.routines) {
+				monitor.checkCancelled();
+				if (r.section == null || r.length == null || r.length <= 0) {
+					continue;
+				}
+				long size = r.end - r.code;
+				if (size <= r.length) {
+					continue;
+				}
+				Address start = at(r.section.index, r.sectionOffset);
+				Address from = start.add(r.length);
+				Address to = start.add(size - 1);
+				if (memory.getBlock(from) == null || memory.getBlock(to) == null ||
+					!memory.getBlock(from).equals(memory.getBlock(to))) {
+					continue;
+				}
+				AddressSet range = new AddressSet(from, to);
+				if (listing.getInstructions(range, true).hasNext() ||
+					listing.getDefinedData(range, true).hasNext()) {
+					continue;
+				}
+				byte[] b = new byte[(int) (size - r.length)];
+				int n = memory.getBytes(from, b);
+				int i = 0, gap = 0;
+				try {
+					while (i < n) {
+						int j = i;
+						while (j < n && b[j] >= 0x20 && b[j] < 0x7f) {
+							j++;
+						}
+						if (j - i >= 4) {
+							if (i > gap) {
+								literalArray(from.add(gap), ByteDataType.dataType, i - gap);
+							}
+							int len = j - i + (j < n && b[j] == 0 ? 1 : 0);
+							literalArray(from.add(i), CharDataType.dataType, len);
+							i += len;
+							gap = i;
+						}
+						else {
+							i = j + 1;
+						}
+					}
+					if (n > gap) {
+						literalArray(from.add(gap), ByteDataType.dataType, n - gap);
+					}
+					marked++;
+				}
+				catch (Exception e) {
+					log.appendMsg("Apollo OBJ: literals of " + r.name + " at " + from + ": " +
+						e.getMessage());
+				}
+			}
+			if (marked > 0) {
+				log.appendMsg("Apollo OBJ: literal data after the code of " + marked +
+					" routines marked as data");
+			}
+		}
+
+		private void literalArray(Address a, DataType type, int count) throws Exception {
+			listing.createData(a, new ArrayDataType(type, count, 1));
 		}
 
 		// -- entry stubs

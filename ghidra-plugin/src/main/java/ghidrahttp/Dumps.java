@@ -350,6 +350,7 @@ class Dumps {
             io.addProperty("bytes", bytes.toString());
             io.addProperty("mnem", ins.getMnemonicString());
             io.addProperty("operands", operands(ins));
+            addLine(program, io, ins.getMinAddress());
             String eol = listing.getComment(CommentType.EOL, ins.getMinAddress());
             String pre = listing.getComment(CommentType.PRE, ins.getMinAddress());
             if (eol != null) {
@@ -479,6 +480,34 @@ class Dumps {
                     ? r.getDecompiledFunction().getC() : null);
         }
         return o;
+    }
+
+    /**
+     * The source line(s) Ghidra's source map gives for an address (the OBJ loader fills it
+     * from DEBUG$ line tables): "line" for one, "lines" if several files claim it.
+     */
+    private static void addLine(Program program, JsonObject io, Address a) {
+        List<ghidra.program.model.sourcemap.SourceMapEntry> entries;
+        try {
+            entries = program.getSourceFileManager().getSourceMapEntries(a);
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (entries == null || entries.isEmpty()) {
+            return;
+        }
+        if (entries.size() == 1) {
+            io.addProperty("line", entries.get(0).getLineNumber());
+            return;
+        }
+        JsonArray lines = new JsonArray();
+        for (ghidra.program.model.sourcemap.SourceMapEntry e : entries) {
+            JsonObject l = new JsonObject();
+            l.addProperty("file", e.getSourceFile().getPath());
+            l.addProperty("line", e.getLineNumber());
+            lines.add(l);
+        }
+        io.add("lines", lines);
     }
 
     private static String stringAt(Program program, Address a) {
