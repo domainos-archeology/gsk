@@ -222,20 +222,17 @@ func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait
 			coff = nil // the loader may still manage; the check is skipped
 		}
 	}
-	var table string
-	var labels []apollocoff.Routine
 	if namesFromBlocks {
 		if coff == nil {
 			return fmt.Errorf("--names-from-blocks needs an Apollo COFF file")
 		}
 		var warnings []string
 		var err error
-		if table, labels, warnings, err = routineTable(coff); err != nil {
+		// Read the table now so a file it cannot read fails before anything is imported.
+		if _, _, _, err = routineTable(coff); err != nil {
 			return err
 		}
-		for _, w := range warnings {
-			fmt.Fprintf(errOut, "warning: %s\n", w)
-		}
+		_ = warnings
 	}
 
 	analyze := opts.Analyze
@@ -267,23 +264,7 @@ func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait
 	target.allPrograms = false
 
 	if namesFromBlocks {
-		reply, err := target.DefineRoutines(table)
-		if reply != nil {
-			fmt.Fprint(out, string(reply))
-		}
-		if err != nil {
-			return fmt.Errorf("defining the routines from .blocks: %w", err)
-		}
-		failedLabels := 0
-		for _, l := range labels {
-			if _, err := target.SetLabel(fmt.Sprintf("0x%x", l.Address), l.Name, "global"); err != nil {
-				failedLabels++
-			}
-		}
-		if len(labels) > 0 {
-			fmt.Fprintf(out, "%d data symbols of assembly units labelled (%d failed)\n",
-				len(labels)-failedLabels, failedLabels)
-		}
+		return applyBlocks(client, path, coff, analyze, out, errOut)
 	}
 	if coff != nil {
 		bad, checked, err := checkLinkedRelocations(&target, coff)
@@ -293,23 +274,89 @@ func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait
 			reportRelocCheck(out, path, bad, checked)
 		}
 	}
-	if namesFromBlocks {
-		if analyze {
-			body, err := client.AnalyzeProgram(path, true)
-			if err != nil {
-				return err
-			}
-			if id, err = parseJobID(body); err != nil {
-				return err
-			}
-			return client.WaitJob(id, out, errOut)
+	return nil
+}
+
+var programNamesFromBlocksCmd = &cobra.Command{
+	Use:   "names-from-blocks <project-path> <file>",
+	Short: "Define and name an imported program's routines from its file's .blocks",
+	Long: `The --names-from-blocks step of an import, for a program that is already in
+the project: read the Apollo COFF file's .blocks routine table, define each
+routine (function, unit namespace, plate comment, A5, constant pool as data),
+label the assembly units' data symbols, name the transfer-vector slots, and
+check the relocated words against the file. Best run before auto-analysis;
+--analyze runs it afterwards and saves, otherwise the program is saved.`,
+	Args: cobra.ExactArgs(2),
+	Run: func(cmd *cobra.Command, args []string) {
+		analyze, _ := cmd.Flags().GetBool("analyze")
+		abs, err := filepath.Abs(args[1])
+		if err != nil {
+			fail(err)
 		}
-		reply, err := client.SaveProgram(path)
+		coff, err := apollocoff.Open(abs)
+		if err != nil {
+			fail(err)
+		}
+		client := newClient()
+		if err := applyBlocks(client, args[0], coff, analyze, cmd.OutOrStdout(), cmd.ErrOrStderr()); err != nil {
+			fail(err)
+		}
+	},
+}
+
+// applyBlocks defines a program's routines from its file's .blocks, labels
+// data symbols, checks relocations, then analyses and saves (or just saves).
+func applyBlocks(client *GhidraClient, path string, coff *apollocoff.File, analyze bool,
+	out, errOut io.Writer) error {
+	table, labels, warnings, err := routineTable(coff)
+	if err != nil {
+		return err
+	}
+	for _, w := range warnings {
+		fmt.Fprintf(errOut, "warning: %s\n", w)
+	}
+	target := *client
+	target.program = path
+	target.allPrograms = false
+	reply, err := target.DefineRoutines(table)
+	if reply != nil {
+		fmt.Fprint(out, string(reply))
+	}
+	if err != nil {
+		return fmt.Errorf("defining the routines from .blocks: %w", err)
+	}
+	failedLabels := 0
+	for _, l := range labels {
+		if _, err := target.SetLabel(fmt.Sprintf("0x%x", l.Address), l.Name, "global"); err != nil {
+			failedLabels++
+		}
+	}
+	if len(labels) > 0 {
+		fmt.Fprintf(out, "%d data symbols of assembly units labelled (%d failed)\n",
+			len(labels)-failedLabels, failedLabels)
+	}
+	bad, checked, err := checkLinkedRelocations(&target, coff)
+	if err != nil {
+		fmt.Fprintf(errOut, "warning: relocation check not done: %v\n", err)
+	} else {
+		reportRelocCheck(out, path, bad, checked)
+	}
+	if analyze {
+		body, err := client.AnalyzeProgram(path, true)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintln(out, strings.TrimSpace(string(reply)))
+		id, err := parseJobID(body)
+		if err != nil {
+			return err
+		}
+		return client.WaitJob(id, out, errOut)
 	}
+	reply, err = client.SaveProgram(path)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(out, strings.TrimSpace(string(reply)))
 	return nil
 }
 
@@ -387,5 +434,6 @@ func init() {
 	programAnalyzeCmd.Flags().Bool("save", false, "Save the program when analysis finishes")
 	programAnalyzeCmd.Flags().Bool("no-wait", false, "Start the job and return its id instead of waiting")
 
-	programCmd.AddCommand(programImportCmd, programProbeCmd, programAnalyzeCmd)
+	programNamesFromBlocksCmd.Flags().Bool("analyze", false, "Run auto-analysis afterwards (and save)")
+	programCmd.AddCommand(programImportCmd, programProbeCmd, programAnalyzeCmd, programNamesFromBlocksCmd)
 }
