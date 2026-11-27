@@ -1,0 +1,562 @@
+$R/usr/apollo/bin/chacl	1	.data:1
+$R/usr/apollo/bin/coffdump	1	.data:1
+$R/usr/apollo/bin/dial_server_request	87	.text:71 .unwind:4 .rwdi:5 .blocks:7
+$R/usr/apollo/bin/dstdump	1111	.unwind:167 .data:828 .rwdi:80 .blocks:36
+$R/usr/apollo/bin/edaft	85	.text:63 .unwind:13 .blocks:9
+$R/usr/apollo/bin/edfont	5	.data:5
+$R/usr/apollo/bin/french_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/german_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/hpc	214	.unwind:88 .rwdi:118 .blocks:8
+$R/usr/apollo/bin/kbm	40	.unwind:13 .rwdi:23 .blocks:4
+$R/usr/apollo/bin/mk	1	.data:1
+$R/usr/apollo/bin/mkapr	1784	.text:1169 .unwind:133 .data:92 .rwdi:390
+$R/usr/apollo/bin/mksinit	906	.text:587 .unwind:50 .data:3 .rwdi:191 .blocks:75
+$R/usr/apollo/bin/nor.dan_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/pax	2	.data:2
+$R/usr/apollo/bin/prf	584	.unwind:79 .data:2 .rwdi:491 .blocks:12
+$R/usr/apollo/bin/scrattr	73	.text:49 .unwind:4 .data:2 .rwdi:7 .blocks:11
+$R/usr/apollo/bin/strinfo	293	.text:223 .unwind:29 .data:37 .blocks:4
+$R/usr/apollo/bin/swapul	44	.text:36 .unwind:3 .rwdi:1 .blocks:4
+$R/usr/apollo/bin/swedish_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/swiss_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/trconf	273	.text:152 .unwind:38 .data:74 .blocks:9
+$R/usr/apollo/bin/trmon	127	.text:76 .unwind:20 .data:22 .blocks:9
+$R/usr/apollo/bin/uk_to_iso	21	.text:14 .unwind:3 .blocks:4
+$R/usr/apollo/bin/vt100	181	.text:129 .unwind:20 .data:2 .rwdi:6 .blocks:24
+$R/usr/apollo/bin/xar	253	.text:201 .unwind:43 .rwdi:1 .blocks:8
+$R/usr/apollo/lib/libmalloc.dbg	42	.unwind:11 .data:19 .rwdi:1 .blocks:11
+$R/usr/apollo/lib/edfont/apollo	1	.data:1
+$R/usr/apollo/lib/edfont/apollo_nbit	1	.data:1
+$R/usr/apollo/lib/edfont/bdf	1	.data:1
+$R/usr/new/bib	6	.data:6
+$R/usr/new/co	1	.data:1
+$R/usr/new/diff	2	.data:2
+$R/usr/new/invert	2	.data:2
+$R/usr/new/jot	1	.data:1
+$R/usr/new/listrefs	3	.data:3
+$R/usr/new/lookup	4	.data:4
+$R/usr/new/mkmf	4	.data:4
+$R/usr/new/patch	1	.data:1
+$R/usr/new/rlog	1	.data:1
+$R/usr/new/rs	1	.data:1
+$R/usr/new/mh/ali	5	.data:5
+$R/usr/new/mh/anno	6	.data:6
+$R/usr/new/mh/bbc	4	.data:4
+$R/usr/new/mh/bbl	4	.data:4
+$R/usr/new/mh/burst	5	.data:5
+$R/usr/new/mh/comp	6	.data:6
+$R/usr/new/mh/dist	6	.data:6
+$R/usr/new/mh/folder	5	.data:5
+$R/usr/new/mh/forw	10	.data:10
+$R/usr/new/mh/inc	10	.data:10
+$R/usr/new/mh/mark	5	.data:5
+$R/usr/new/mh/mhmail	3	.data:3
+$R/usr/new/mh/mhpath	5	.data:5
+$R/usr/new/mh/msgchk	3	.data:3
+$R/usr/new/mh/msh	13	.data:13
+$R/usr/new/mh/next	12	.data:12
+$R/usr/new/mh/packf	5	.data:5
+$R/usr/new/mh/pick	6	.data:6
+$R/usr/new/mh/prompter	3	.data:3
+$R/usr/new/mh/refile	5	.data:5
+$R/usr/new/mh/repl	11	.data:11
+$R/usr/new/mh/rmf	3	.data:3
+$R/usr/new/mh/rmm	5	.data:5
+$R/usr/new/mh/scan	11	.data:11
+$R/usr/new/mh/send	6	.data:6
+$R/usr/new/mh/sortm	6	.data:6
+$R/usr/new/mh/vmh	6	.data:6
+$R/usr/new/mh/whatnow	6	.data:6
+$R/usr/new/mh/whom	6	.data:6
+$R/usr/new/lib/mh/ap	9	.data:9
+$R/usr/new/lib/mh/conflict	4	.data:4
+$R/usr/new/lib/mh/dp	9	.data:9
+$R/usr/new/lib/mh/install-mh	3	.data:3
+$R/usr/new/lib/mh/mhl	10	.data:10
+$R/usr/new/lib/mh/post	7	.data:7
+$R/usr/new/lib/mh/rcvdist	8	.data:8
+$R/usr/new/lib/mh/rcvpack	3	.data:3
+$R/usr/new/lib/mh/rcvstore	4	.data:4
+$R/usr/new/lib/mh/rcvtty	9	.data:9
+$R/usr/new/lib/mh/sbboards	6	.data:6
+$R/usr/new/lib/mh/slocal	5	.data:5
+$R/usr/new/lib/mh/spop	6	.data:6
+$R/usr/new/lib/mh/spost	6	.data:6
+$R/usr/lib.uucp/uucico	3	.data:3
+$R/usr/X11/bin/atobm	1	.data:1
+$R/usr/X11/bin/bdftosnf	238	.text:196 .unwind:33 .data:1 .blocks:8
+$R/usr/X11/bin/bitmap	2	.data:2
+$R/usr/X11/bin/bmtoa	1	.data:1
+$R/usr/X11/bin/dmwin	47	.text:40 .unwind:3 .blocks:4
+$R/usr/X11/bin/mkfontdir	115	.text:64 .unwind:19 .data:17 .blocks:15
+$R/usr/X11/bin/resize	2	.data:2
+$R/usr/X11/bin/rgb	69	.text:46 .unwind:12 .data:3 .blocks:8
+$R/usr/X11/bin/showsnf	181	.text:152 .unwind:20 .data:1 .blocks:8
+$R/usr/X11/bin/uwm	2	.data:2
+$R/usr/X11/bin/x10tox11	1	.data:1
+$R/usr/X11/bin/xclient	38	.text:30 .unwind:4 .blocks:4
+$R/usr/X11/bin/xev	1	.data:1
+$R/usr/X11/bin/xfd	1	.data:1
+$R/usr/X11/bin/xinit	1	.data:1
+$R/usr/X11/bin/xkill	1	.data:1
+$R/usr/X11/bin/xman	1	.data:1
+$R/usr/X11/bin/xmodmap	2	.data:2
+$R/usr/X11/bin/xownroot	68	.text:59 .unwind:5 .blocks:4
+$R/usr/X11/bin/xprop	1	.data:1
+$R/usr/X11/bin/xrefresh	1	.data:1
+$R/usr/X11/bin/xset	1	.data:1
+$R/usr/X11/bin/xterm	4	.data:4
+$R/usr/games/backgammon	2	.data:2
+$R/usr/games/battlestar	3	.data:3
+$R/usr/games/boggle	2	.data:2
+$R/usr/games/canfield	3	.data:3
+$R/usr/games/cribbage	3	.data:3
+$R/usr/games/flake	49	.text:34 .unwind:7 .rwdi:1 .blocks:7
+$R/usr/games/fortune	1	.data:1
+$R/usr/games/hangman	4	.data:4
+$R/usr/games/hunt	4	.data:4
+$R/usr/games/melt	34	.text:22 .unwind:5 .blocks:7
+$R/usr/games/mille	4	.data:4
+$R/usr/games/monop	3	.data:3
+$R/usr/games/rain	2	.data:2
+$R/usr/games/robots	4	.data:4
+$R/usr/games/sail	4	.data:4
+$R/usr/games/scramble	2	.data:2
+$R/usr/games/snake	2	.data:2
+$R/usr/games/strfile	1	.data:1
+$R/usr/games/teachgammon	2	.data:2
+$R/usr/games/vine	1	.data:1
+$R/usr/games/worm	3	.data:3
+$R/usr/games/worms	2	.data:2
+$R/usr/games/lib/tanks/purged	124	.text:83 .unwind:19 .rwdi:8 .blocks:14
+$R/usr/games/lib/tanks/tankd.460	401	.text:325 .unwind:30 .data:7 .rwdi:12 .blocks:27
+$R/usr/games/lib/tanks/tankd.881	389	.text:313 .unwind:30 .data:7 .rwdi:12 .blocks:27
+$R/usr/games/lib/tanks/tankd.fpx	389	.text:313 .unwind:30 .data:7 .rwdi:12 .blocks:27
+$R/usr/games/lib/tanks/tankd.none	468	.text:392 .unwind:30 .data:7 .rwdi:12 .blocks:27
+$R/usr/games/lib/tanks/tankd.peb	423	.text:347 .unwind:30 .data:7 .rwdi:12 .blocks:27
+$R/usr/games/lib/tanks/tanks.460	697	.text:565 .unwind:71 .data:2 .rwdi:11 .blocks:48
+$R/usr/games/lib/tanks/tanks.881	693	.text:561 .unwind:71 .data:2 .rwdi:11 .blocks:48
+$R/usr/games/lib/tanks/tanks.fpx	693	.text:561 .unwind:71 .data:2 .rwdi:11 .blocks:48
+$R/usr/games/lib/tanks/tanks.none	887	.text:755 .unwind:71 .data:2 .rwdi:11 .blocks:48
+$R/usr/games/lib/tanks/tanks.peb	743	.text:611 .unwind:71 .data:2 .rwdi:11 .blocks:48
+$R/sys5.3/usr/bin/admin	1	.data:1
+$R/sys5.3/usr/bin/at	3	.data:3
+$R/sys5.3/usr/bin/awk	3	.data:3
+$R/sys5.3/usr/bin/captoinfo	2	.data:2
+$R/sys5.3/usr/bin/chfn	1	.data:1
+$R/sys5.3/usr/bin/crontab	3	.data:3
+$R/sys5.3/usr/bin/ctags	1	.data:1
+$R/sys5.3/usr/bin/ctrace	3	.data:3
+$R/sys5.3/usr/bin/cu	3	.data:3
+$R/sys5.3/usr/bin/cut	1	.data:1
+$R/sys5.3/usr/bin/delta	1	.data:1
+$R/sys5.3/usr/bin/ex	18	.data:18
+$R/sys5.3/usr/bin/f77	2	.data:2
+$R/sys5.3/usr/bin/finger	1	.data:1
+$R/sys5.3/usr/bin/ftp	1411	.unwind:147 .data:557 .rwdi:316 .blocks:391
+$R/sys5.3/usr/bin/graph	1	.data:1
+$R/sys5.3/usr/bin/infocmp	2	.data:2
+$R/sys5.3/usr/bin/lex	1	.data:1
+$R/sys5.3/usr/bin/logger	1	.data:1
+$R/sys5.3/usr/bin/lp	1	.data:1
+$R/sys5.3/usr/bin/lpstat	1	.data:1
+$R/sys5.3/usr/bin/m4	2	.data:2
+$R/sys5.3/usr/bin/mailx	6	.data:6
+$R/sys5.3/usr/bin/man	1	.data:1
+$R/sys5.3/usr/bin/nawk	4	.data:4
+$R/sys5.3/usr/bin/netstat	194	.unwind:20 .data:99 .rwdi:36 .blocks:39
+$R/sys5.3/usr/bin/pg	2	.data:2
+$R/sys5.3/usr/bin/ratfor	1	.data:1
+$R/sys5.3/usr/bin/rcp	75	.unwind:17 .data:41 .rwdi:1 .blocks:16
+$R/sys5.3/usr/bin/remsh	24	.unwind:4 .data:11 .rwdi:1 .blocks:8
+$R/sys5.3/usr/bin/rlogin	135	.unwind:20 .data:63 .rwdi:23 .blocks:29
+$R/sys5.3/usr/bin/ruptime	44	.unwind:7 .data:23 .rwdi:2 .blocks:12
+$R/sys5.3/usr/bin/strings	1	.data:1
+$R/sys5.3/usr/bin/telnet	656	.unwind:75 .data:243 .rwdi:250 .blocks:88
+$R/sys5.3/usr/bin/tftp	177	.unwind:43 .data:104 .rwdi:1 .blocks:29
+$R/sys5.3/usr/bin/tic	2	.data:2
+$R/sys5.3/usr/bin/tput	2	.data:2
+$R/sys5.3/usr/bin/whois	14	.unwind:3 .data:5 .rwdi:1 .blocks:5
+$R/sys5.3/usr/bin/write	1	.data:1
+$R/sys5.3/usr/bin/yacc	1506	.text:1293 .unwind:63 .data:3 .rwdi:49 .blocks:98
+$R/sys5.3/usr/bin/graf/abs	1	.data:1
+$R/sys5.3/usr/bin/graf/ad	1	.data:1
+$R/sys5.3/usr/bin/graf/af	2	.data:2
+$R/sys5.3/usr/bin/graf/bar	2	.data:2
+$R/sys5.3/usr/bin/graf/bucket	1	.data:1
+$R/sys5.3/usr/bin/graf/ceil	1	.data:1
+$R/sys5.3/usr/bin/graf/cusum	1	.data:1
+$R/sys5.3/usr/bin/graf/cvrtopt	1	.data:1
+$R/sys5.3/usr/bin/graf/exp	1	.data:1
+$R/sys5.3/usr/bin/graf/floor	1	.data:1
+$R/sys5.3/usr/bin/graf/gamma	1	.data:1
+$R/sys5.3/usr/bin/graf/gas	1	.data:1
+$R/sys5.3/usr/bin/graf/gtop	1	.data:1
+$R/sys5.3/usr/bin/graf/hist	2	.data:2
+$R/sys5.3/usr/bin/graf/label	2	.data:2
+$R/sys5.3/usr/bin/graf/list	1	.data:1
+$R/sys5.3/usr/bin/graf/log	1	.data:1
+$R/sys5.3/usr/bin/graf/mean	1	.data:1
+$R/sys5.3/usr/bin/graf/mod	1	.data:1
+$R/sys5.3/usr/bin/graf/pair	1	.data:1
+$R/sys5.3/usr/bin/graf/pie	2	.data:2
+$R/sys5.3/usr/bin/graf/plot	2	.data:2
+$R/sys5.3/usr/bin/graf/point	1	.data:1
+$R/sys5.3/usr/bin/graf/power	1	.data:1
+$R/sys5.3/usr/bin/graf/prime	1	.data:1
+$R/sys5.3/usr/bin/graf/psd	1	.data:1
+$R/sys5.3/usr/bin/graf/ptog	1	.data:1
+$R/sys5.3/usr/bin/graf/qsort	1	.data:1
+$R/sys5.3/usr/bin/graf/rand	1	.data:1
+$R/sys5.3/usr/bin/graf/root	1	.data:1
+$R/sys5.3/usr/bin/graf/round	1	.data:1
+$R/sys5.3/usr/bin/graf/siline	1	.data:1
+$R/sys5.3/usr/bin/graf/sin	1	.data:1
+$R/sys5.3/usr/bin/graf/subset	1	.data:1
+$R/sys5.3/usr/bin/graf/title	1	.data:1
+$R/sys5.3/usr/bin/graf/vtoc	6	.data:6
+$R/sys5.3/usr/lib/cpp	2	.data:2
+$R/sys5.3/usr/lib/dag	1	.data:1
+$R/sys5.3/usr/lib/diffh	1	.data:1
+$R/sys5.3/usr/lib/expreserve	1	.data:1
+$R/sys5.3/usr/lib/flip	1	.data:1
+$R/sys5.3/usr/lib/lint1	2	.data:2
+$R/sys5.3/usr/lib/lpadmin	1	.data:1
+$R/sys5.3/usr/lib/lpfilter	1	.data:1
+$R/sys5.3/usr/lib/sendmail	14	.data:14
+$R/sys5.3/usr/lib/xcpp	2	.data:2
+$R/sys5.3/usr/lib/xpass	1	.data:1
+$R/sys5.3/usr/lib/spell/spellprog	1	.data:1
+$R/sys5.3/usr/lib/isp_m68k/crt0.o	8	.unwind:1 .rwdi:3 .blocks:4
+$R/sys5.3/usr/lib/isp_m68k/gcrt0.o	44	.unwind:9 .rwdi:24 .blocks:11
+$R/sys5.3/usr/lib/isp_m68k/libnck.a	2	.blocks:2
+$R/sys5.3/usr/lib/isp_m68k/libnsl.a	7	.unwind:1 .data:2 .blocks:4
+$R/sys5.3/usr/lib/isp_m68k/mcrt0.o	39	.unwind:7 .rwdi:21 .blocks:11
+$R/sys5.3/bin/cat	1	.data:1
+$R/sys5.3/bin/chgrp	1	.data:1
+$R/sys5.3/bin/chown	1	.data:1
+$R/sys5.3/bin/cmp	1	.data:1
+$R/sys5.3/bin/csh	1	.data:1
+$R/sys5.3/bin/df	1	.data:1
+$R/sys5.3/bin/diff	1	.data:1
+$R/sys5.3/bin/dump	1	.data:1
+$R/sys5.3/bin/ed	1	.data:1
+$R/sys5.3/bin/file	1	.data:1
+$R/sys5.3/bin/find	1	.data:1
+$R/sys5.3/bin/fsplit	1	.data:1
+$R/sys5.3/bin/ld	2	.data:2
+$R/sys5.3/bin/list	3	.data:3
+$R/sys5.3/bin/ls	1	.data:1
+$R/sys5.3/bin/make	3	.data:3
+$R/sys5.3/bin/nice	1	.data:1
+$R/sys5.3/bin/passwd	1	.data:1
+$R/sys5.3/bin/pg	2	.data:2
+$R/sys5.3/bin/ps	1	.data:1
+$R/sys5.3/bin/sdiff	1	.data:1
+$R/sys5.3/bin/sed	1	.data:1
+$R/sys5.3/bin/sort	2	.data:2
+$R/sys5.3/bin/tail	1	.data:1
+$R/sys5.3/bin/tar	1	.data:1
+$R/sys5.3/bin/touch	1	.data:1
+$R/sys5.3/bin/uniq	1	.data:1
+$R/sys5.3/bin/who	1	.data:1
+$R/sys5.3/etc/grpck	1	.data:1
+$R/sys5.3/etc/pwck	1	.data:1
+$R/sys5.3/etc/sys5.3/cron	2	.data:2
+$R/domain_examples/hardcopy/driver/prsvr_driver_trait	7	.rwdi:7
+$R/domain_examples/hardcopy/filter/prsvr_filter_trait	5	.rwdi:5
+$R/etc/Xapollo	9772	.text:6420 .unwind:1159 .data:1749 .blocks:444
+$R/etc/arp	44	.unwind:11 .data:24 .rwdi:2 .blocks:7
+$R/etc/dtcb	77	.unwind:17 .data:31 .rwdi:22 .blocks:7
+$R/etc/fingerd	1	.data:1
+$R/etc/ftpd	571	.unwind:84 .data:235 .rwdi:158 .blocks:94
+$R/etc/gettable	20	.unwind:3 .data:8 .rwdi:2 .blocks:7
+$R/etc/getty	2	.data:2
+$R/etc/hostns	252	.unwind:32 .data:131 .rwdi:23 .blocks:66
+$R/etc/htable	477	.unwind:38 .data:180 .rwdi:197 .blocks:62
+$R/etc/ifconfig	215	.unwind:33 .data:95 .rwdi:50 .blocks:37
+$R/etc/inetd	170	.unwind:32 .data:87 .rwdi:26 .blocks:25
+$R/etc/invol	569	.text:388 .unwind:117 .rwdi:32 .blocks:32
+$R/etc/mbd	59	.unwind:12 .data:35 .rwdi:1 .blocks:11
+$R/etc/mkhosts	16	.unwind:3 .data:6 .rwdi:1 .blocks:6
+$R/etc/named	770	.unwind:131 .data:465 .rwdi:55 .blocks:119
+$R/etc/nmconfig	21	.unwind:7 .data:9 .blocks:5
+$R/etc/nshost	212	.unwind:27 .data:102 .rwdi:28 .blocks:55
+$R/etc/ping	105	.unwind:10 .data:60 .rwdi:8 .blocks:27
+$R/etc/rexecd	52	.unwind:7 .data:20 .rwdi:13 .blocks:12
+$R/etc/rlogind	58	.unwind:10 .data:28 .rwdi:6 .blocks:14
+$R/etc/route	51	.unwind:10 .data:26 .rwdi:2 .blocks:13
+$R/etc/routed	605	.unwind:59 .data:242 .rwdi:22 .blocks:282
+$R/etc/rshd	58	.unwind:6 .data:23 .rwdi:12 .blocks:17
+$R/etc/rwhod	1	.data:1
+$R/etc/sa	1	.data:1
+$R/etc/stackd	365	.text:257 .unwind:29 .rwdi:36 .blocks:43
+$R/etc/syslogd	1	.data:1
+$R/etc/tcpd	777	.unwind:136 .data:151 .rwdi:358 .blocks:132
+$R/etc/telnetd	191	.unwind:29 .data:89 .rwdi:31 .blocks:42
+$R/etc/tftpd	223	.unwind:51 .data:137 .rwdi:4 .blocks:31
+$R/etc/timedc	1	.data:1
+$R/etc/trpt	82	.unwind:8 .data:24 .rwdi:37 .blocks:13
+$R/etc/writed	1	.data:1
+$R/etc/ncs/drm_admin	451	.unwind:114 .data:287 .rwdi:24 .blocks:26
+$R/etc/ncs/glbd	1515	.unwind:394 .data:928 .rwdi:74 .blocks:119
+$R/etc/ncs/lb_admin	2	.data:2
+$R/etc/ncs/llbd	215	.unwind:43 .data:90 .rwdi:44 .blocks:38
+$R/etc/ncs/uuid_gen	15	.unwind:4 .data:7 .blocks:4
+$R/systest/chkpag	56	.text:27 .unwind:6 .rwdi:19 .blocks:4
+$R/systest/cpu_ratio	102	.text:76 .unwind:9 .rwdi:3 .blocks:14
+$R/systest/grtest	11947	.unwind:479 .text:11002 .data:3 .rwdi:46 .blocks:417
+$R/systest/pause	16	.text:10 .unwind:1 .rwdi:1 .blocks:4
+$R/systest/sax	4873	.unwind:273 .text:4203 .rwdi:311 .blocks:86
+$R/systest/sax_execute	32	.text:24 .unwind:4 .blocks:4
+$R/systest/sax_report	259	.text:190 .unwind:47 .rwdi:6 .blocks:16
+$R/systest/sax_rps	301	.text:204 .unwind:68 .rwdi:5 .blocks:24
+$R/systest/size_pbu_device	16	.text:11 .unwind:1 .blocks:4
+$R/systest/size_scsi	117	.text:79 .unwind:18 .rwdi:6 .blocks:14
+$R/systest/tracker	214	.text:170 .unwind:33 .rwdi:1 .blocks:10
+$R/systest/verify_data	167	.text:109 .unwind:27 .rwdi:8 .blocks:23
+$R/systest/vmtest	486	.text:341 .unwind:65 .rwdi:51 .blocks:29
+$R/systest/vtape	308	.text:208 .unwind:42 .rwdi:44 .blocks:14
+$R/systest/fptest/dp_whets	268	.text:253 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/dp_whets.881	212	.text:197 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/dp_whets.fpa1	269	.text:254 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/dp_whets.fpx	257	.text:242 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/signals_test.881	156	.text:108 .unwind:9 .rwdi:8 .blocks:31
+$R/systest/fptest/signals_test.fpx	156	.text:108 .unwind:9 .rwdi:8 .blocks:31
+$R/systest/fptest/sp_whets	253	.text:238 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/sp_whets.881	229	.text:214 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/sp_whets.fpa1	251	.text:236 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/sp_whets.fpx	239	.text:224 .unwind:8 .rwdi:1 .blocks:6
+$R/systest/fptest/vectors_test.881	855	.text:814 .unwind:29 .blocks:8 .rwdi:4
+$R/systest/fptest/vectors_test.fpa1	857	.text:816 .unwind:29 .blocks:8 .rwdi:4
+$R/systest/fptest/vectors_test.fpx	857	.text:816 .unwind:29 .blocks:8 .rwdi:4
+$R/systest/fptest/xdental_test.881	391	.text:370 .unwind:10 .blocks:11
+$R/systest/fptest/xdental_test.fpa1	442	.text:421 .unwind:10 .blocks:11
+$R/systest/fptest/xdental_test.fpx	434	.text:413 .unwind:10 .blocks:11
+$R/systest/ssr_util/capture_lib	1459	.unwind:496 .rwdi:899 .blocks:64
+$R/systest/ssr_util/cpflp	63	.text:44 .unwind:7 .rwdi:5 .blocks:7
+$R/systest/ssr_util/fixvol	1224	.text:988 .unwind:142 .rwdi:47 .blocks:47
+$R/systest/ssr_util/jumper	8127	.text:7157 .unwind:325 .rwdi:467 .blocks:178
+$R/systest/ssr_util/replay	1939	.unwind:513 .rwdi:1406 .blocks:20
+$R/systest/ssr_util/replay_server	19	.unwind:3 .rwdi:12 .blocks:4
+$R/systest/ssr_util/vmstat	1	.rwdi:1
+$R/sys/boot	26	.unwind:6 .rwdi:12 .blocks:8
+$R/sys/dial_server	533	.text:466 .unwind:32 .rwdi:14 .blocks:21
+$R/sys/vtserver	450	.text:358 .unwind:66 .rwdi:14 .blocks:12
+$R/sys/vstreams/streamd	48	.text:15 .unwind:11 .data:11 .rwdi:1 .blocks:10
+$R/sys/vstreams/vstreams	1388	.unwind:318 .data:130 .rwdi:845 .blocks:95
+$R/sys/vstreams/modules/log	60	.unwind:9 .data:34 .rwdi:5 .blocks:12
+$R/sys/vstreams/modules/ti	138	.unwind:21 .data:78 .rwdi:13 .blocks:26
+$R/sys/vstreams/modules/tracem	118	.unwind:19 .data:71 .rwdi:9 .blocks:19
+$R/sys/traits/io_traits	61	.rwdi:52 .blocks:9
+$R/sys/traits/io_traits.2	62	.rwdi:53 .blocks:9
+$R/sys/traits/io_traits.3	111	.unwind:16 .rwdi:83 .blocks:12
+$R/sys/traits/ios_dir_trait	20	.rwdi:17 .blocks:3
+$R/sys/traits/ios_dir_trait.2	20	.rwdi:17 .blocks:3
+$R/sys/traits/pad_trait	55	.rwdi:52 .blocks:3
+$R/sys/traits/sio_hw_trait	23	.rwdi:20 .blocks:3
+$R/sys/traits/sio_trait	7	.rwdi:4 .blocks:3
+$R/sys/traits/socket_trait	28	.rwdi:25 .blocks:3
+$R/sys/traits/socket_trait.2	51	.unwind:7 .rwdi:40 .blocks:4
+$R/sys/traits/tty_trait.2	30	.rwdi:27 .blocks:3
+$R/sys/mgrs.split/dtm_mono_big/xdl_trait	1538	.unwind:317 .data:891 .rwdi:67 .blocks:263
+$R/sys/mgrs.split/dtm_mono_small/xdl_trait	1538	.unwind:317 .data:891 .rwdi:67 .blocks:263
+$R/sys/mgrs.split/dtm_fm/xdl_trait	1525	.unwind:313 .data:886 .rwdi:67 .blocks:259
+$R/sys/hardcopy/pre10q	107	.unwind:19 .data:55 .rwdi:2 .blocks:31
+$R/sys/hardcopy/prmgr	1212	.unwind:215 .data:612 .rwdi:197 .blocks:188
+$R/sys/hardcopy/prmonit	510	.unwind:100 .data:275 .rwdi:80 .blocks:55
+$R/sys/hardcopy/prsvr	894	.unwind:177 .data:237 .rwdi:403 .blocks:77
+$R/sys/hardcopy/psdblib	6512	.unwind:1487 .data:4681 .rwdi:90 .blocks:254
+$R/sys/hardcopy/filters/filter_lib	19000	.unwind:3102 .data:15247 .rwdi:498 .blocks:153
+$R/sys/hardcopy/drivers/genicom	4569	.unwind:868 .data:3638 .rwdi:22 .blocks:41
+$R/sys/hardcopy/drivers/imagen	2968	.unwind:571 .data:2355 .rwdi:13 .blocks:29
+$R/sys/hardcopy/drivers/postsc	1542	.unwind:303 .data:1177 .rwdi:39 .blocks:23
+$R/sys/hardcopy/drivers/prntrnx	4513	.unwind:857 .data:3608 .rwdi:12 .blocks:36
+$R/sys/hardcopy/drivers/spinwr	4519	.unwind:857 .data:3614 .rwdi:12 .blocks:36
+$R/sys/hardcopy/drivers/tektrnx	3028	.unwind:579 .data:2373 .rwdi:37 .blocks:39
+$R/sys/hardcopy/drivers/vers	4511	.unwind:855 .data:3608 .rwdi:12 .blocks:36
+$R/sys/mgrs/cmpexe	262	.unwind:57 .rwdi:185 .blocks:20
+$R/sys/mgrs/console	576	.unwind:90 .rwdi:444 .blocks:42
+$R/sys/mgrs/dds	307	.unwind:56 .rwdi:227 .blocks:24
+$R/sys/mgrs/debug_lang_asm_m68k	881	.unwind:78 .data:410 .rwdi:321 .blocks:72
+$R/sys/mgrs/debug_lang_asm_prism	1089	.unwind:79 .data:559 .rwdi:379 .blocks:72
+$R/sys/mgrs/debug_lang_c	1735	.unwind:130 .data:674 .rwdi:841 .blocks:90
+$R/sys/mgrs/debug_lang_c++	2028	.unwind:130 .data:785 .rwdi:1023 .blocks:90
+$R/sys/mgrs/debug_lang_ftn	1707	.unwind:85 .data:718 .rwdi:807 .blocks:97
+$R/sys/mgrs/debug_lang_pas	2187	.unwind:141 .rwdi:2008 .blocks:38
+$R/sys/mgrs/debug_obj_coff	781	.unwind:264 .data:278 .rwdi:168 .blocks:71
+$R/sys/mgrs/debug_obj_sr9.5	435	.unwind:114 .data:15 .rwdi:271 .blocks:35
+$R/sys/mgrs/debug_tgt_m68k	2583	.unwind:572 .data:1415 .rwdi:403 .blocks:193
+$R/sys/mgrs/debug_tgt_prism	2014	.unwind:474 .data:1166 .rwdi:277 .blocks:97
+$R/sys/mgrs/debug_ui_std	9068	.unwind:2281 .data:6109 .rwdi:404 .blocks:274
+$R/sys/mgrs/display	603	.unwind:110 .rwdi:461 .blocks:32
+$R/sys/mgrs/dtm_color7	1312	.unwind:298 .data:514 .rwdi:321 .blocks:179
+$R/sys/mgrs/dtm_fm	5190	.unwind:216 .data:428 .rwdi:4333 .blocks:213
+$R/sys/mgrs/dtm_mk3	1164	.unwind:216 .data:98 .rwdi:655 .blocks:195
+$R/sys/mgrs/dtm_pixel	4686	.unwind:135 .data:294 .rwdi:4204 .blocks:53
+$R/sys/mgrs/dtm_plane	5079	.unwind:204 .data:408 .rwdi:4274 .blocks:193
+$R/sys/mgrs/flp	307	.unwind:45 .rwdi:214 .blocks:48
+$R/sys/mgrs/hostent_ascii	84	.unwind:14 .data:30 .rwdi:26 .blocks:14
+$R/sys/mgrs/hostent_bind	62	.unwind:11 .data:19 .rwdi:22 .blocks:10
+$R/sys/mgrs/mt	158	.unwind:24 .rwdi:115 .blocks:19
+$R/sys/mgrs/netent_ascii	65	.unwind:12 .data:21 .rwdi:21 .blocks:11
+$R/sys/mgrs/passwd	243	.unwind:38 .rwdi:177 .blocks:28
+$R/sys/mgrs/protoent_ascii	61	.unwind:11 .data:21 .rwdi:18 .blocks:11
+$R/sys/mgrs/rmt_scsi	348	.unwind:69 .rwdi:258 .blocks:21
+$R/sys/mgrs/servent_ascii	65	.unwind:12 .data:21 .rwdi:21 .blocks:11
+$R/sys/mgrs/sock2tli	372	.unwind:71 .data:160 .rwdi:102 .blocks:39
+$R/sys/mgrs/uds	327	.unwind:62 .rwdi:245 .blocks:20
+$R/sys/mgrs/global/tcp	1052	.unwind:210 .data:322 .rwdi:392 .blocks:128
+$R/sys/sf/sf_helper	442	.text:308 .unwind:83 .rwdi:19 .blocks:32
+$R/sys/dm/call_syslog	11	.text:5 .unwind:1 .rwdi:1 .blocks:4
+$R/sys/dm/cvt_font	508	.text:466 .unwind:4 .symbols:33 .blocks:5
+$R/sys/dm/fix_font	13	.text:8 .unwind:1 .blocks:4
+$R/sys/dm/sbp1	17	.text:11 .unwind:2 .blocks:4
+$R/sys/dm/tkd	44	.text:28 .unwind:6 .rwdi:6 .blocks:4
+$R/sys/dm/tr_font	78	.text:74 .unwind:4
+$R/sys/debug/dde	8332	.text:194 .unwind:1873 .rwdi:6045 .blocks:220
+$R/sys/debug/tgt/apollo/dbgk_m68k	646	.unwind:126 .data:343 .rwdi:106 .blocks:71
+$R/lib/awslib	1340	.unwind:343 .rwdi:900 .blocks:97
+$R/lib/clib	1910	.unwind:534 .data:664 .rwdi:404 .blocks:308
+$R/lib/dblib	518	.unwind:198 .data:16 .rwdi:263 .blocks:41
+$R/lib/ddslib	1801	.unwind:397 .data:404 .rwdi:855 .blocks:145
+$R/lib/dialoglib	4094	.unwind:664 .rwdi:3252 .blocks:178
+$R/lib/ftnlib	716	.unwind:224 .data:9 .blocks:96 .rwdi:387
+$R/lib/gprlib	7228	.unwind:1322 .data:6 .blocks:984 .rwdi:4916
+$R/lib/kslib	816	.unwind:246 .data:12 .rwdi:476 .blocks:82
+$R/lib/libc	3369	.unwind:642 .data:1559 .rwdi:297 .blocks:871
+$R/lib/libnsl	408	.unwind:42 .data:248 .blocks:118
+$R/lib/libresolv	242	.unwind:43 .data:108 .rwdi:43 .blocks:48
+$R/lib/pbu_int_lib	42	.unwind:27 .rwdi:11 .blocks:4
+$R/lib/pbulib	123	.unwind:48 .rwdi:66 .blocks:9
+$R/lib/pmlib	3562	.unwind:1345 .data:124 .blocks:255 .rwdi:1838
+$R/lib/prflib	1024	.unwind:263 .data:479 .rwdi:174 .blocks:108
+$R/lib/rgylib	1344	.unwind:301 .data:14 .rwdi:860 .blocks:169
+$R/lib/streams	6817	.unwind:1470 .data:905 .rwdi:3839 .blocks:603
+$R/lib/swtlib	1774	.unwind:595 .rwdi:1062 .blocks:117
+$R/lib/syslib	1848	.unwind:517 .data:205 .blocks:411 .rwdi:715
+$R/lib/syslib.460	1546	.unwind:521 .data:166 .blocks:394 .rwdi:465
+$R/lib/syslib.881	1608	.unwind:558 .data:170 .blocks:404 .rwdi:476
+$R/lib/syslib.peb	1592	.unwind:485 .data:200 .blocks:449 .rwdi:458
+$R/lib/tfp	700	.unwind:247 .rwdi:423 .blocks:30
+$R/lib/trait_type_lib	191	.unwind:70 .rwdi:106 .blocks:15
+$R/lib/x11lib	4069	.unwind:574 .data:2533 .rwdi:36 .blocks:926
+$R/lib/x11paslib	1255	.unwind:469 .data:782 .blocks:4
+$R/lib/xawlib	2822	.unwind:434 .data:1831 .rwdi:361 .blocks:196
+$R/lib/xtlib	2903	.unwind:558 .data:1906 .rwdi:256 .blocks:183
+$R/sr9.7_compatibility/compat_with_sr9.7/lib/swtulib	78	.unwind:24 .rwdi:46 .blocks:8
+$R/sr9.7_compatibility/compat_with_sr9.7/com/make_bin	22	.text:13 .unwind:3 .rwdi:1 .blocks:5
+$R/bsd4.3/usr/bin/addbib	1	.data:1
+$R/bsd4.3/usr/bin/admin	1	.data:1
+$R/bsd4.3/usr/bin/at	1	.data:1
+$R/bsd4.3/usr/bin/atrm	1	.data:1
+$R/bsd4.3/usr/bin/crtplot	2	.data:2
+$R/bsd4.3/usr/bin/cu	4	.data:4
+$R/bsd4.3/usr/bin/delta	1	.data:1
+$R/bsd4.3/usr/bin/dumbplot	1	.data:1
+$R/bsd4.3/usr/bin/f77	2	.data:2
+$R/bsd4.3/usr/bin/fgrep	1	.data:1
+$R/bsd4.3/usr/bin/file	1	.data:1
+$R/bsd4.3/usr/bin/graph	1	.data:1
+$R/bsd4.3/usr/bin/lex	1	.data:1
+$R/bsd4.3/usr/bin/look	1	.data:1
+$R/bsd4.3/usr/bin/lookbib	1	.data:1
+$R/bsd4.3/usr/bin/m4	2	.data:2
+$R/bsd4.3/usr/bin/nawk	4	.data:4
+$R/bsd4.3/usr/bin/ptx	2	.data:2
+$R/bsd4.3/usr/bin/ratfor	1	.data:1
+$R/bsd4.3/usr/bin/refer	8	.data:8
+$R/bsd4.3/usr/bin/sort	1	.data:1
+$R/bsd4.3/usr/bin/tbl	3	.data:3
+$R/bsd4.3/usr/bin/uniq	1	.data:1
+$R/bsd4.3/usr/bin/yacc	1506	.text:1293 .unwind:63 .data:3 .rwdi:49 .blocks:98
+$R/bsd4.3/usr/ucb/Mail	5	.data:5
+$R/bsd4.3/usr/ucb/checknr	1	.data:1
+$R/bsd4.3/usr/ucb/clear	2	.data:2
+$R/bsd4.3/usr/ucb/ctags	1	.data:1
+$R/bsd4.3/usr/ucb/error	4	.data:4
+$R/bsd4.3/usr/ucb/ex	19	.data:19
+$R/bsd4.3/usr/ucb/finger	1	.data:1
+$R/bsd4.3/usr/ucb/fmt	1	.data:1
+$R/bsd4.3/usr/ucb/from	1	.data:1
+$R/bsd4.3/usr/ucb/fsplit	1	.data:1
+$R/bsd4.3/usr/ucb/ftp	1411	.unwind:147 .data:557 .rwdi:316 .blocks:391
+$R/bsd4.3/usr/ucb/indent	2	.data:2
+$R/bsd4.3/usr/ucb/lastcomm	1	.data:1
+$R/bsd4.3/usr/ucb/logger	1	.data:1
+$R/bsd4.3/usr/ucb/lpq	3	.data:3
+$R/bsd4.3/usr/ucb/lpr	2	.data:2
+$R/bsd4.3/usr/ucb/lprm	3	.data:3
+$R/bsd4.3/usr/ucb/man	1	.data:1
+$R/bsd4.3/usr/ucb/more	3	.data:3
+$R/bsd4.3/usr/ucb/msgs	1	.data:1
+$R/bsd4.3/usr/ucb/netstat	194	.unwind:20 .data:99 .rwdi:36 .blocks:39
+$R/bsd4.3/usr/ucb/rdist	2	.data:2
+$R/bsd4.3/usr/ucb/reset	2	.data:2
+$R/bsd4.3/usr/ucb/rlogin	135	.unwind:20 .data:63 .rwdi:23 .blocks:29
+$R/bsd4.3/usr/ucb/rsh	24	.unwind:4 .data:11 .rwdi:1 .blocks:8
+$R/bsd4.3/usr/ucb/ruptime	44	.unwind:7 .data:23 .rwdi:2 .blocks:12
+$R/bsd4.3/usr/ucb/strings	1	.data:1
+$R/bsd4.3/usr/ucb/tail	1	.data:1
+$R/bsd4.3/usr/ucb/talk	2	.data:2
+$R/bsd4.3/usr/ucb/telnet	656	.unwind:75 .data:243 .rwdi:250 .blocks:88
+$R/bsd4.3/usr/ucb/tftp	177	.unwind:43 .data:104 .rwdi:1 .blocks:29
+$R/bsd4.3/usr/ucb/ul	2	.data:2
+$R/bsd4.3/usr/ucb/unifdef	1	.data:1
+$R/bsd4.3/usr/ucb/vacation	1	.data:1
+$R/bsd4.3/usr/ucb/whereis	1	.data:1
+$R/bsd4.3/usr/ucb/whois	14	.unwind:3 .data:5 .rwdi:1 .blocks:5
+$R/bsd4.3/usr/ucb/xstr	1	.data:1
+$R/bsd4.3/usr/lib/cpp	2	.data:2
+$R/bsd4.3/usr/lib/diffh	1	.data:1
+$R/bsd4.3/usr/lib/dprog	1	.data:1
+$R/bsd4.3/usr/lib/ex3.7preserve	1	.data:1
+$R/bsd4.3/usr/lib/lpd	4	.data:4
+$R/bsd4.3/usr/lib/sendmail	14	.data:14
+$R/bsd4.3/usr/lib/spell	1	.data:1
+$R/bsd4.3/usr/lib/style1	2	.data:2
+$R/bsd4.3/usr/lib/style2	2	.data:2
+$R/bsd4.3/usr/lib/style3	2	.data:2
+$R/bsd4.3/usr/lib/vfontedpr	3	.data:3
+$R/bsd4.3/usr/lib/lint/lint1	2	.data:2
+$R/bsd4.3/usr/lib/refer/hunt	3	.data:3
+$R/bsd4.3/usr/lib/refer/mkey	1	.data:1
+$R/bsd4.3/usr/lib/struct/beautify	1	.data:1
+$R/bsd4.3/usr/lib/struct/structure	1	.data:1
+$R/bsd4.3/usr/lib/isp_m68k/crt0.o	8	.unwind:1 .rwdi:3 .blocks:4
+$R/bsd4.3/usr/lib/isp_m68k/gcrt0.o	44	.unwind:9 .rwdi:24 .blocks:11
+$R/bsd4.3/usr/lib/isp_m68k/libnck.a	2	.blocks:2
+$R/bsd4.3/usr/lib/isp_m68k/mcrt0.o	39	.unwind:7 .rwdi:21 .blocks:11
+$R/bsd4.3/bin/awk	3	.data:3
+$R/bsd4.3/bin/chfn	1	.data:1
+$R/bsd4.3/bin/chgrp	1	.data:1
+$R/bsd4.3/bin/cmp	1	.data:1
+$R/bsd4.3/bin/csh	1	.data:1
+$R/bsd4.3/bin/df	1	.data:1
+$R/bsd4.3/bin/diff	2	.data:2
+$R/bsd4.3/bin/kill	1	.data:1
+$R/bsd4.3/bin/ld	2	.data:2
+$R/bsd4.3/bin/make	3	.data:3
+$R/bsd4.3/bin/ps	1	.data:1
+$R/bsd4.3/bin/rcp	75	.unwind:17 .data:41 .rwdi:1 .blocks:16
+$R/bsd4.3/bin/tar	1	.data:1
+$R/bsd4.3/bin/write	1	.data:1
+$R/bsd4.3/etc/ac	1	.data:1
+$R/bsd4.3/etc/catman	1	.data:1
+$R/bsd4.3/etc/dmesg	20	.text:12 .unwind:3 .blocks:5
+$R/bsd4.3/etc/lpc	3	.data:3
+$R/bsd4.3/etc/pac	1	.data:1
+$R/bsd4.3/etc/bsd4.3/chown	1	.data:1
+$R/bsd4.3/etc/bsd4.3/cron	1	.data:1
+$R/bsd4.3/etc/bsd4.3/shutdown	1	.data:1
+$R/com/aqdev	13	.unwind:4 .rwdi:5 .blocks:4
+$R/com/db	3277	.unwind:582 .rwdi:2316 .blocks:379
+$R/com/edsd	113	.text:88 .unwind:14 .rwdi:3 .blocks:8
+$R/com/ftp	1411	.unwind:147 .data:557 .rwdi:316 .blocks:391
+$R/com/ios_test	673	.text:476 .unwind:101 .rwdi:79 .blocks:17
+$R/com/login	27	.unwind:7 .rwdi:12 .blocks:8
+$R/com/prf	583	.unwind:79 .data:2 .rwdi:490 .blocks:12
+$R/com/send_alarm	201	.unwind:69 .rwdi:116 .blocks:16
+$R/com/tcpstat	194	.unwind:20 .data:99 .rwdi:36 .blocks:39
+$R/com/telnet	656	.unwind:75 .data:243 .rwdi:250 .blocks:88
+$R/com/vctl	1	.data:1
