@@ -35,10 +35,21 @@ func unitNamespace(source string) string {
 // routine with its code length, the end of its constant pool (the next
 // routine's start, or the end of its code section), its unit's namespace, its
 // name and a plate comment. Warnings are returned for the caller to print.
-func routineTable(f *apollocoff.File) (string, []string, error) {
-	routines, err := f.CodeRoutines()
+func routineTable(f *apollocoff.File) (string, []apollocoff.Routine, []string, error) {
+	all, err := f.CodeRoutines()
 	if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
+	}
+	// An assembly unit's data symbols (constants in a code section, such as
+	// pmlib's UIDs) are labels, not routines: disassembling them makes
+	// instructions that run into the next symbol.
+	var routines, labels []apollocoff.Routine
+	for _, r := range all {
+		if r.IsData {
+			labels = append(labels, r)
+		} else {
+			routines = append(routines, r)
+		}
 	}
 	var warnings []string
 	starts := make([]uint32, len(routines))
@@ -128,7 +139,7 @@ func routineTable(f *apollocoff.File) (string, []string, error) {
 	if f.Entry != 0 && !atEntry && len(routines) > 0 {
 		warnings = append(warnings, fmt.Sprintf("no routine in .blocks starts at the image's entry point 0x%X", f.Entry))
 	}
-	return b.String(), warnings, nil
+	return b.String(), labels, warnings, nil
 }
 
 // DefineRoutines sends a routine table to the targeted program.

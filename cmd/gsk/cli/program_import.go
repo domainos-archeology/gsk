@@ -223,13 +223,14 @@ func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait
 		}
 	}
 	var table string
+	var labels []apollocoff.Routine
 	if namesFromBlocks {
 		if coff == nil {
 			return fmt.Errorf("--names-from-blocks needs an Apollo COFF file")
 		}
 		var warnings []string
 		var err error
-		if table, warnings, err = routineTable(coff); err != nil {
+		if table, labels, warnings, err = routineTable(coff); err != nil {
 			return err
 		}
 		for _, w := range warnings {
@@ -272,6 +273,16 @@ func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait
 		}
 		if err != nil {
 			return fmt.Errorf("defining the routines from .blocks: %w", err)
+		}
+		failedLabels := 0
+		for _, l := range labels {
+			if _, err := target.SetLabel(fmt.Sprintf("0x%x", l.Address), l.Name, "global"); err != nil {
+				failedLabels++
+			}
+		}
+		if len(labels) > 0 {
+			fmt.Fprintf(out, "%d data symbols of assembly units labelled (%d failed)\n",
+				len(labels)-failedLabels, failedLabels)
 		}
 	}
 	if coff != nil {

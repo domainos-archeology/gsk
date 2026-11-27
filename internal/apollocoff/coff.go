@@ -66,6 +66,7 @@ type File struct {
 	Symbols  []Symbol
 	symName  map[int]string
 	symSect  map[int]int16
+	symTyp   map[int]uint16
 }
 
 // IsApolloCOFF reports whether the first bytes look like an Apollo COFF file.
@@ -100,7 +101,7 @@ func Parse(path string, d []byte) (f *File, err error) {
 	}
 	be := binary.BigEndian
 	f = &File{Path: path, Data: d, Magic: be.Uint16(d), Flags: be.Uint16(d[18:]),
-		symName: map[int]string{}, symSect: map[int]int16{}}
+		symName: map[int]string{}, symSect: map[int]int16{}, symTyp: map[int]uint16{}}
 	nscns := int(be.Uint16(d[2:]))
 	symptr := be.Uint32(d[8:])
 	nsyms := int(be.Uint32(d[12:]))
@@ -144,10 +145,13 @@ func Parse(path string, d []byte) (f *File, err error) {
 		f.Symbols = append(f.Symbols, sym)
 		f.symName[i] = sym.Name
 		f.symSect[i] = sym.SectNum
+		f.symTyp[i] = be.Uint16(e[14:])
 		i += 1 + naux
 	}
 	return f, nil
 }
+
+func (f *File) symType(index int) uint16 { return f.symTyp[index] }
 
 // Section returns the named section, or nil.
 func (f *File) Section(name string) *Section {
@@ -224,6 +228,7 @@ type Routine struct {
 	Unit    string // the unit's source file, if known
 	A5      uint32 // the unit's data base for this routine's code section
 	HasA5   bool
+	IsData  bool // a symbol (Level 0) whose COFF type is not a function: a label, not code
 }
 
 // Unit is one compilation unit of .blocks.
@@ -496,7 +501,10 @@ func (f *File) Units() (units []Unit, err error) {
 					continue
 				}
 				for _, s := range fs.syms {
-					u.Symbols = append(u.Symbols, Routine{Name: s.Name, Address: s.Value, Unit: source})
+					// COFF type: derived type DT_FCN (2 in bits 4-5) marks a function.
+					isFunc := (f.symType(s.Index)>>4)&3 == 2
+					u.Symbols = append(u.Symbols, Routine{Name: s.Name, Address: s.Value, Unit: source,
+						IsData: !isFunc})
 				}
 			}
 		}
