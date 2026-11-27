@@ -376,3 +376,34 @@ func TestDoctorPluginWithImportButNoServerInfo(t *testing.T) {
 		t.Errorf("report should name what is present and what is missing:\n%s", report)
 	}
 }
+
+func TestUnitNamespace(t *testing.T) {
+	for in, want := range map[string]string{
+		"//us/us/com/fu/src/chn.pas": "chn", "history.pas": "history", "/a/b/x.ins.pas": "x",
+		"": "", "plain": "plain",
+	} {
+		if got := unitNamespace(in); got != want {
+			t.Errorf("unitNamespace(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestImportedPath(t *testing.T) {
+	log := "Imported /SR 10.2/com/chn\n  format: COFF\nImported /SR 10.2/com/other\n"
+	if got := importedPath(log); got != "/SR 10.2/com/chn" {
+		t.Errorf("importedPath = %q", got)
+	}
+}
+
+func TestReportRelocCheck(t *testing.T) {
+	var out bytes.Buffer
+	if !reportRelocCheck(&out, "/p", nil, 0) || out.Len() != 0 {
+		t.Errorf("nothing checked should print nothing: %q", out.String())
+	}
+	out.Reset()
+	bad := []relocMismatch{{0x81da, 0x10004, 0x20004, ".text"}}
+	if reportRelocCheck(&out, "/p", bad, 10) || !strings.Contains(out.String(), "1 of 10 relocated words") ||
+		!strings.Contains(out.String(), "+0x10000") {
+		t.Errorf("report = %q", out.String())
+	}
+}

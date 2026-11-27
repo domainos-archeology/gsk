@@ -1,12 +1,16 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
+	"io"
+	"os"
 	"net/http"
 	"net/url"
 	"path/filepath"
 	"strings"
 
+	"github.com/domainos-archeology/ghidra-skill/internal/apollocoff"
 	"github.com/spf13/cobra"
 )
 
@@ -172,6 +176,10 @@ Examples:
 			fail(fmt.Errorf("--name can only be used when importing a single file"))
 		}
 
+		namesFromBlocks, _ := flags.GetBool("names-from-blocks")
+		if namesFromBlocks && noWait {
+			fail(fmt.Errorf("--names-from-blocks runs several steps in order; it cannot be used with --no-wait"))
+		}
 		client := newClient()
 		failed := 0
 		for _, file := range args {
@@ -181,24 +189,14 @@ Examples:
 			}
 			one := opts
 			one.File = abs
-			if len(args) == 1 {
-				runJob(client, noWait, func() ([]byte, error) { return client.ImportFile(one) })
-				return
+			if len(args) > 1 {
+				fmt.Printf("== %s\n", abs)
 			}
 			// A batch keeps going past a file that fails and reports at the end.
-			fmt.Printf("== %s\n", abs)
-			body, err := client.ImportFile(one)
-			if err == nil {
-				var id int
-				if id, err = parseJobID(body); err == nil {
-					if noWait {
-						fmt.Printf("job %d started\n", id)
-						continue
-					}
-					err = client.WaitJob(id, cmd.OutOrStdout(), cmd.ErrOrStderr())
+			if err := importOne(client, one, namesFromBlocks, noWait, cmd.OutOrStdout(), cmd.ErrOrStderr()); err != nil {
+				if len(args) == 1 {
+					fail(err)
 				}
-			}
-			if err != nil {
 				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %s: %v\n", abs, err)
 				failed++
 			}
@@ -207,6 +205,112 @@ Examples:
 			fail(fmt.Errorf("%d of %d imports failed", failed, len(args)))
 		}
 	},
+}
+
+// importOne imports one file and runs the steps that follow it: for an Apollo
+// COFF file the relocation check, and with namesFromBlocks the routines from
+// .blocks, which are defined before auto-analysis so that analysis starts from
+// them and never disassembles a constant pool.
+func importOne(client *GhidraClient, opts ImportOptions, namesFromBlocks, noWait bool,
+	out, errOut io.Writer) error {
+	var coff *apollocoff.File
+	if head, err := readHead(opts.File, 2); err == nil && apollocoff.IsApolloCOFF(head) {
+		if coff, err = apollocoff.Open(opts.File); err != nil {
+			if namesFromBlocks {
+				return err
+			}
+			coff = nil // the loader may still manage; the check is skipped
+		}
+	}
+	var table string
+	if namesFromBlocks {
+		if coff == nil {
+			return fmt.Errorf("--names-from-blocks needs an Apollo COFF file")
+		}
+		var warnings []string
+		var err error
+		if table, warnings, err = routineTable(coff); err != nil {
+			return err
+		}
+		for _, w := range warnings {
+			fmt.Fprintf(errOut, "warning: %s\n", w)
+		}
+	}
+
+	analyze := opts.Analyze
+	if namesFromBlocks {
+		opts.Analyze = false // analysis runs after the routines are defined
+	}
+	body, err := client.ImportFile(opts)
+	if err != nil {
+		return err
+	}
+	id, err := parseJobID(body)
+	if err != nil {
+		return err
+	}
+	if noWait {
+		fmt.Fprintf(out, "job %d started; follow it with: gsk job wait %d\n", id, id)
+		return nil
+	}
+	var log bytes.Buffer
+	if err := client.WaitJob(id, io.MultiWriter(out, &log), errOut); err != nil {
+		return err
+	}
+	path := importedPath(log.String())
+	if path == "" {
+		return fmt.Errorf("the import finished but its program path was not in its output")
+	}
+	target := *client
+	target.program = path
+	target.allPrograms = false
+
+	if namesFromBlocks {
+		reply, err := target.DefineRoutines(table)
+		if reply != nil {
+			fmt.Fprint(out, string(reply))
+		}
+		if err != nil {
+			return fmt.Errorf("defining the routines from .blocks: %w", err)
+		}
+	}
+	if coff != nil {
+		bad, checked, err := checkLinkedRelocations(&target, coff)
+		if err != nil {
+			fmt.Fprintf(errOut, "warning: relocation check not done: %v\n", err)
+		} else {
+			reportRelocCheck(out, path, bad, checked)
+		}
+	}
+	if namesFromBlocks {
+		if analyze {
+			body, err := client.AnalyzeProgram(path, true)
+			if err != nil {
+				return err
+			}
+			if id, err = parseJobID(body); err != nil {
+				return err
+			}
+			return client.WaitJob(id, out, errOut)
+		}
+		reply, err := client.SaveProgram(path)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(out, strings.TrimSpace(string(reply)))
+	}
+	return nil
+}
+
+func readHead(path string, n int) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	head := make([]byte, n)
+	_, err = io.ReadFull(f, head)
+	return head, err
 }
 
 var programProbeCmd = &cobra.Command{
@@ -267,6 +371,7 @@ func init() {
 	f.String("block-name", "", "Raw binary: name of the memory block")
 	f.Bool("analyze", false, "Run auto-analysis after the import and save the result")
 	f.Bool("no-wait", false, "Start the job and return its id instead of waiting")
+	f.Bool("names-from-blocks", false, "Apollo COFF: create and name every routine from the file's .blocks table before analysis")
 
 	programAnalyzeCmd.Flags().Bool("save", false, "Save the program when analysis finishes")
 	programAnalyzeCmd.Flags().Bool("no-wait", false, "Start the job and return its id instead of waiting")

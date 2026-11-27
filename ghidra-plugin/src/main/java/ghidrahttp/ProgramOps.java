@@ -56,7 +56,7 @@ import java.util.TreeSet;
 class ProgramOps {
 
     /** Bumped when endpoints are added, so a client can tell how new the plugin is. */
-    static final int API_LEVEL = 3;
+    static final int API_LEVEL = 4;
 
     private final GhidraHTTPServer http;
     private final ProgramRegistry registry;
@@ -79,6 +79,7 @@ class ProgramOps {
         server.createContext("/project_move", this::handleProjectMove);
         server.createContext("/rename_variable", this::handleRenameVariable);
         server.createContext("/server_info", this::handleServerInfo);
+        server.createContext("/define_routines", this::handleDefineRoutines);
     }
 
     private interface Op {
@@ -286,6 +287,204 @@ class ProgramOps {
         }
         listing.clearCodeUnits(start, end, false);
         return "; cleared misaligned instructions " + start + "-" + end + " first";
+    }
+
+    // ---- routines from a routine table ----
+
+    /**
+     * Define routines from a table the caller read out of the file (an Apollo COFF .blocks):
+     * one tab-separated line per routine in "routines":
+     *
+     *   address  code_length  pool_end  namespace  name  plate
+     *
+     * For each: the routine's code [address, address+code_length) is disassembled (no further)
+     * and made a function with that body, named name in namespace (created under the global
+     * namespace; empty for global); the bytes from the end of the code to pool_end (its
+     * constant pool, up to the next routine) are made data so analysis never disassembles
+     * them: runs of 4+ printable characters as char arrays, the rest as byte arrays; plate
+     * (with "\n" for newlines) becomes the plate comment. Code units in the way that belong to
+     * no function are cleared first. Meant to run before auto-analysis.
+     */
+    private void handleDefineRoutines(HttpExchange exchange) throws IOException {
+        post(exchange, p -> {
+            Program program = program(p);
+            String table = need(p, "routines");
+            StringBuilder out = new StringBuilder();
+            int created = 0, renamed = 0, failed = 0, pools = 0, strings = 0;
+            int tx = program.startTransaction("Define routines");
+            try {
+                for (String line : table.split("\n")) {
+                    if (line.isBlank() || line.startsWith("#")) {
+                        continue;
+                    }
+                    String[] f = line.split("\t", -1);
+                    if (f.length < 5) {
+                        out.append("FAILED: bad line: ").append(line).append('\n');
+                        failed++;
+                        continue;
+                    }
+                    try {
+                        Address start = address(program, f[0]);
+                        long codeLen = number(f[1], "code length");
+                        Address poolEnd = f[2].isEmpty() ? null : address(program, f[2]);
+                        String plate = f.length > 5 ? f[5].replace("\\n", "\n") : "";
+                        String r = defineRoutine(program, start, codeLen, poolEnd, f[3], f[4], plate);
+                        if (r.startsWith("created")) {
+                            created++;
+                        } else {
+                            renamed++;
+                        }
+                        int[] ps = markPool(program, start.add(codeLen), poolEnd);
+                        pools += ps[0];
+                        strings += ps[1];
+                    } catch (Failure e) {
+                        out.append(f[0]).append('\t').append(f[4]).append("\tFAILED: ")
+                           .append(e.getMessage()).append('\n');
+                        failed++;
+                    }
+                }
+            } finally {
+                program.endTransaction(tx, true);
+            }
+            out.append(String.format(
+                "%d functions created, %d existing ones named, %d failed; %d pools marked as data (%d strings)\n",
+                created, renamed, failed, pools, strings));
+            if (failed > 0) {
+                throw new Failure(422, out.toString().trim());
+            }
+            return out.toString();
+        });
+    }
+
+    private ghidra.program.model.symbol.Namespace namespace(Program program, String name)
+            throws Exception {
+        ghidra.program.model.symbol.Namespace global = program.getGlobalNamespace();
+        if (name == null || name.isEmpty()) {
+            return global;
+        }
+        ghidra.program.model.symbol.SymbolTable st = program.getSymbolTable();
+        ghidra.program.model.symbol.Namespace ns = st.getNamespace(name, global);
+        return ns != null ? ns : st.createNameSpace(global, name, SourceType.IMPORTED);
+    }
+
+    private String defineRoutine(Program program, Address start, long codeLen, Address poolEnd,
+            String nsName, String name, String plate) throws Exception {
+        if (!program.getMemory().contains(start)) {
+            throw new Failure(400, "address is not in the program's memory");
+        }
+        if (codeLen <= 0) {
+            throw new Failure(400, "code length must be positive");
+        }
+        Address end = start.add(codeLen - 1);
+        ghidra.program.model.address.AddressSet body = new ghidra.program.model.address.AddressSet(start, end);
+        ghidra.program.model.symbol.Namespace ns = namespace(program, nsName);
+        ghidra.program.model.listing.Listing listing = program.getListing();
+        Function existing = program.getFunctionManager().getFunctionAt(start);
+        String result;
+        if (existing != null) {
+            existing.setParentNamespace(ns);
+            existing.setName(name, SourceType.IMPORTED);
+            result = "named";
+        } else {
+            Function inside = program.getFunctionManager().getFunctionContaining(start);
+            if (inside != null) {
+                throw new Failure(409, "inside the body of " + inside.getName(true));
+            }
+            clearFunctionless(program, start, end);
+            new DisassembleCommand(start, body, true).applyTo(program, TaskMonitor.DUMMY);
+            if (listing.getInstructionAt(start) == null) {
+                throw new Failure(422, "the bytes here do not disassemble");
+            }
+            // The body is what disassembly reached inside the routine's code range.
+            ghidra.program.model.address.AddressSet reached = new ghidra.program.model.address.AddressSet();
+            for (ghidra.program.model.listing.Instruction ins : listing.getInstructions(body, true)) {
+                reached.add(ins.getMinAddress(), ins.getMaxAddress());
+            }
+            Function fn = program.getFunctionManager().createFunction(name, ns, start, reached,
+                SourceType.IMPORTED);
+            result = "created " + fn.getName(true);
+        }
+        if (!plate.isEmpty()) {
+            listing.setComment(start, ghidra.program.model.listing.CommentType.PLATE, plate);
+        }
+        return result;
+    }
+
+    /** Clear code units in [start, end] that belong to no function. */
+    private void clearFunctionless(Program program, Address start, Address end) {
+        ghidra.program.model.listing.Listing listing = program.getListing();
+        for (ghidra.program.model.listing.CodeUnit cu :
+                listing.getCodeUnits(new ghidra.program.model.address.AddressSet(start, end), true)) {
+            if (cu instanceof ghidra.program.model.listing.Data d && !d.isDefined()) {
+                continue;
+            }
+            if (program.getFunctionManager().getFunctionContaining(cu.getMinAddress()) == null) {
+                listing.clearCodeUnits(cu.getMinAddress(), cu.getMaxAddress(), false);
+            }
+        }
+        // An instruction starting before start that runs into the range.
+        ghidra.program.model.listing.Instruction over = listing.getInstructionContaining(start);
+        if (over != null && !over.getMinAddress().equals(start) &&
+            program.getFunctionManager().getFunctionContaining(over.getMinAddress()) == null) {
+            listing.clearCodeUnits(over.getMinAddress(), over.getMaxAddress(), false);
+        }
+    }
+
+    /**
+     * Make [from, to) data: runs of 4 or more printable characters (with a trailing NUL if
+     * there is one) as char arrays, the bytes between as byte arrays. Returns
+     * {1 if anything was marked, number of strings}.
+     */
+    private int[] markPool(Program program, Address from, Address to) throws Exception {
+        if (to == null || to.compareTo(from) <= 0 || !program.getMemory().contains(from)) {
+            return new int[] { 0, 0 };
+        }
+        Address last = to.previous();
+        clearFunctionless(program, from, last);
+        ghidra.program.model.listing.Listing listing = program.getListing();
+        if (listing.getInstructions(new ghidra.program.model.address.AddressSet(from, last), true)
+                .hasNext() || listing.getDefinedData(
+                    new ghidra.program.model.address.AddressSet(from, last), true).hasNext()) {
+            return new int[] { 0, 0 }; // something of a function's is here; leave it
+        }
+        int n = (int) to.subtract(from);
+        byte[] bytes = new byte[n];
+        int got = program.getMemory().getBytes(from, bytes);
+        if (got < n) {
+            n = Math.max(got, 0);
+        }
+        int strings = 0;
+        int i = 0;
+        int gap = 0;
+        while (i < n) {
+            int j = i;
+            while (j < n && bytes[j] >= 0x20 && bytes[j] < 0x7f) {
+                j++;
+            }
+            if (j - i >= 4) {
+                if (i > gap) {
+                    createArray(program, from.add(gap), ghidra.program.model.data.ByteDataType.dataType, i - gap);
+                }
+                int len = j - i + (j < n && bytes[j] == 0 ? 1 : 0);
+                createArray(program, from.add(i), ghidra.program.model.data.CharDataType.dataType, len);
+                strings++;
+                i += len;
+                gap = i;
+            } else {
+                i = j + 1;
+            }
+        }
+        if (n > gap) {
+            createArray(program, from.add(gap), ghidra.program.model.data.ByteDataType.dataType, n - gap);
+        }
+        return new int[] { 1, strings };
+    }
+
+    private void createArray(Program program, Address at, ghidra.program.model.data.DataType type,
+            int count) throws Exception {
+        ghidra.program.model.data.ArrayDataType array =
+            new ghidra.program.model.data.ArrayDataType(type, count, 1);
+        program.getListing().createData(at, array);
     }
 
     // ---- memory blocks ----
