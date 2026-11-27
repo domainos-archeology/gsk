@@ -1,0 +1,4 @@
+# The prebuilt install kit copied from the source space (Base.jar is 22 MB);
+# kept on disk, not in git.
+kit-*/
+installed-backup-*/

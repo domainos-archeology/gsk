@@ -1,0 +1,16 @@
+diff --git a/Ghidra/Features/Base/src/main/java/ghidra/app/util/bin/format/coff/CoffMachineType.java b/Ghidra/Features/Base/src/main/java/ghidra/app/util/bin/format/coff/CoffMachineType.java
+index cd636c4317..4bda1f2c16 100644
+--- a/Ghidra/Features/Base/src/main/java/ghidra/app/util/bin/format/coff/CoffMachineType.java
++++ b/Ghidra/Features/Base/src/main/java/ghidra/app/util/bin/format/coff/CoffMachineType.java
+@@ -259,6 +259,11 @@ public class CoffMachineType {
+ 	 */
+ 	public final static short IMAGE_FILE_MACHINE_WCEMIPSV2 = 0x0169;
+ 
++	/**
++	 * Apollo 68k -- big endian
++	 */
++	public final static short IMAGE_FILE_MACHINE_APOLLO = 0x0197;
++
+ 	/**
+ 	 * Checks to see if the given machine type is defined in this file.
+ 	 * 

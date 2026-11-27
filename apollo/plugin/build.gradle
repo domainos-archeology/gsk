@@ -1,0 +1,20 @@
+// ApolloPlugin: Apollo DOMAIN/OS loaders for Ghidra (COFF relocations, SR9 OBJ).
+// Built standalone against an installed Ghidra, like ghidra-plugin/:
+//   GHIDRA_INSTALL_DIR=/path/to/ghidra gradle buildExtension
+// The result is dist/ghidra_<version>_PUBLIC_<date>_ApolloPlugin.zip.
+// See README.md for where this came from and how it is installed.
+
+plugins {
+    id 'java'
+}
+
+def ghidraInstallDir = System.env.GHIDRA_INSTALL_DIR ?: file("${System.getProperty('user.home')}/ghidra").absolutePath
+if (!file(ghidraInstallDir).exists()) {
+    throw new GradleException("GHIDRA_INSTALL_DIR is not set or Ghidra not found at: ${ghidraInstallDir}")
+}
+apply from: new File(ghidraInstallDir, "support/buildExtension.gradle")
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
