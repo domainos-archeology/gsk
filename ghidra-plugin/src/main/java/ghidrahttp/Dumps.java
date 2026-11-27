@@ -568,12 +568,60 @@ class Dumps {
                     return null;
                 }
                 any = true;
-                if (!java.util.Arrays.equals(orig, now)) {
+                if (!java.util.Arrays.equals(orig, now) &&
+                    !onlyExternalFixups(program, lo, orig, now)) {
                     return false;
                 }
             }
         }
         return any ? Boolean.TRUE : null;
+    }
+
+    /**
+     * Whether every byte that differs lies in a relocation whose field was zero in the file:
+     * a reference to an undefined external that the loader pointed at its EXTERNAL stub
+     * (a transfer-vector slot's jmp), which is not a change to what the file says.
+     */
+    private static boolean onlyExternalFixups(Program program, Address lo, byte[] orig,
+            byte[] now) {
+        ghidra.program.model.reloc.RelocationTable table = program.getRelocationTable();
+        for (int i = 0; i < orig.length; i++) {
+            if (orig[i] == now[i]) {
+                continue;
+            }
+            Address a = lo.add(i);
+            boolean covered = false;
+            // A 4-byte field starting at most 3 bytes before this one.
+            for (int back = 0; back < 4 && !covered; back++) {
+                Address start;
+                try {
+                    start = a.subtract(back);
+                } catch (RuntimeException e) {
+                    break;
+                }
+                for (ghidra.program.model.reloc.Relocation r : table.getRelocations(start)) {
+                    byte[] ob = r.getBytes();
+                    int len = r.getLength() > 0 ? r.getLength() : (ob != null ? ob.length : 0);
+                    if (back < len && ob != null && allZero(ob)) {
+                        covered = true;
+                        break;
+                    }
+                }
+            }
+            if (!covered) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean allZero(byte[] b) {
+        for (byte x : b) {
+            if (x != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Address max(Address a, Address b) {
