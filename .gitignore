@@ -14,3 +14,4 @@ coverage.html
 
 # Built CLI (make gsk)
 bin/
+dist-install/

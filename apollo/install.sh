@@ -9,7 +9,7 @@
 #     by base-patch/build-base-jar.sh, unless it already knows it;
 #   - the 68000 language files (languages/): the apollo compiler spec on every
 #     variant and the COFF opinion that picks it;
-#   - the ApolloPlugin extension, the newest zip in plugin/dist/
+#   - the ApolloPlugin extension: $APOLLO_PLUGIN_ZIP, else the newest zip in plugin/dist/
 #     (build it with: cd apollo/plugin && GHIDRA_INSTALL_DIR=... gradle buildExtension).
 # A brew upgrade or reinstall undoes the first two; run this again (12.0 only).
 set -eu
@@ -22,7 +22,7 @@ grep -q '^application.version=12.0$' "$root/Ghidra/application.properties" ||
 if pgrep -f 'ghidra\.Ghidra ghidra\.GhidraRun' >/dev/null 2>&1; then
 	echo "Ghidra is running; quit it first" >&2; exit 1
 fi
-zip=$(ls -t "$here"/plugin/dist/*_ApolloPlugin.zip 2>/dev/null | head -1)
+zip=${APOLLO_PLUGIN_ZIP:-$(ls -t "$here"/plugin/dist/*_ApolloPlugin.zip 2>/dev/null | head -1)}
 [ -n "$zip" ] || { echo "no ApolloPlugin zip in $here/plugin/dist; build it first" >&2; exit 1; }
 
 jar=$root/Ghidra/Features/Base/lib/Base.jar
