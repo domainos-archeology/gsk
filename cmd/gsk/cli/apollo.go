@@ -146,7 +146,15 @@ func routineTable(f *apollocoff.File) (string, []apollocoff.Routine, []string, e
 		}
 	}
 	if f.Entry != 0 && !atEntry && len(routines) > 0 {
-		warnings = append(warnings, fmt.Sprintf("no routine in .blocks starts at the image's entry point 0x%X", f.Entry))
+		if f.CodeSectionAt(f.Entry) == nil {
+			// A position-independent image enters through its program's entry stub
+			// (ECB) in the data region; the ApolloPlugin's rwdi analyzer makes it a
+			// thunk of the program's routine during analysis.
+			warnings = append(warnings, fmt.Sprintf("the image's entry point 0x%X is an entry stub in the data region; "+
+				"auto-analysis (the Apollo rwdi analyzer) makes it a thunk of its routine", f.Entry))
+		} else {
+			warnings = append(warnings, fmt.Sprintf("no routine in .blocks starts at the image's entry point 0x%X", f.Entry))
+		}
 	}
 	return b.String(), labels, warnings, nil
 }
