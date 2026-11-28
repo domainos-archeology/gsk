@@ -357,8 +357,8 @@ public class ApolloRwdiAnalyzer extends AbstractAnalyzer {
 			program.getSymbolTable()
 					.createLabel(a, "orphan_entry_stub", SourceType.ANALYSIS);
 			listing.setComment(a, CommentType.PLATE, String.format(
-				"entry stub (%s) to 0x%X, an odd address: its unit's code start - 1, no " +
-					"routine (one optimised away, as the source space reads it)", form, target));
+				"entry stub (%s) to 0x%X, its unit's code start - 1: an unreferenced " +
+					"routine's entry stub (its code was not emitted)", form, target));
 			listing.createData(a, new ArrayDataType(ByteDataType.dataType, 16, 1));
 			return;
 		}
