@@ -20,6 +20,12 @@ The owner watches the tracker live, so it has to match the work.
   design and acceptance fields, notes, close reasons and comments. Use lists
   for multiple points, `code` for names, paths, commands and commit hashes,
   and fenced blocks for output or disassembly.
+- **Committing:** bd runs without a daemon (`no-daemon` in
+  `.beads/config.yaml`); never start one, and never run `bd sync`'s git steps.
+  Commit `.beads/` locally with the work. Before `git add .beads/issues.jsonl`,
+  run `bd sync --flush-only`: bd's automatic flush after each command, and
+  `bd export`, write the file without comments, and only the flush-only sync
+  writes them back. Do not repair the file with `bd export -o`.
 - Project Phoebus epic ids (`phoebus-…`) go in the tracker, never in source
   text or commit messages.
 
