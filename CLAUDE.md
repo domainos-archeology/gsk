@@ -28,6 +28,12 @@ The owner watches the tracker live, so it has to match the work.
   each command, and
   `bd export`, write the file without comments, and only the flush-only sync
   writes them back. Do not repair the file with `bd export -o`.
+- **Actor:** every bd command that writes takes `--actor` with the agent's
+  name: `ghidra-skill-lead` for the lead, `ghidra-skill-<worker name>` for a
+  worker or subagent, keeping one name for its whole task. Example:
+  `bd --actor ghidra-skill-lead comments add <id> "..."`. Use the flag, not an
+  exported variable or an `actor:` default in `config.yaml`. The owner's own
+  edits keep `toshok`.
 - Project Phoebus epic ids (`phoebus-…`) go in the tracker, never in source
   text or commit messages.
 
