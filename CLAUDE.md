@@ -1,0 +1,26 @@
+# Working on this repository
+
+`AGENTS.md` is the prompt that ships with gsk, for people who use it to reverse
+engineer. These are the rules for working on gsk itself.
+
+## Tracker (beads)
+
+The owner watches the tracker live, so it has to match the work.
+
+- **Status:** mark an issue `in_progress` before work on it begins
+  (`bd update <id> --status in_progress`). When the fix lands, close it with
+  the commit hash in the close reason. Close only on evidence: the commit
+  exists and does what the issue asks. For plugin work, the change must also
+  be installed. If you are unsure, leave the issue open and add a note saying
+  what is left.
+- **Titles:** a title is a short name for the issue, about 60 characters and
+  never more than 80. It says what the issue is, not how or why. Detail,
+  evidence, addresses and reasoning go in the description.
+- **Markdown:** write all tracker text in Markdown. That covers descriptions,
+  design and acceptance fields, notes, close reasons and comments. Use lists
+  for multiple points, `code` for names, paths, commands and commit hashes,
+  and fenced blocks for output or disassembly.
+- Project Phoebus epic ids (`phoebus-…`) go in the tracker, never in source
+  text or commit messages.
+
+Every worker brief includes these rules.
