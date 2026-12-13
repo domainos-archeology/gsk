@@ -22,8 +22,10 @@ The owner watches the tracker live, so it has to match the work.
   and fenced blocks for output or disassembly.
 - **Committing:** bd runs without a daemon (`no-daemon` in
   `.beads/config.yaml`); never start one, and never run `bd sync`'s git steps.
-  Commit `.beads/` locally with the work. Before `git add .beads/issues.jsonl`,
-  run `bd sync --flush-only`: bd's automatic flush after each command, and
+  Commit `.beads/` locally with the work. Run `bd sync --flush-only` after
+  every batch of bd changes, and again before `git add .beads/issues.jsonl`.
+  The owner watches the working-tree file live. bd's automatic flush after
+  each command, and
   `bd export`, write the file without comments, and only the flush-only sync
   writes them back. Do not repair the file with `bd export -o`.
 - Project Phoebus epic ids (`phoebus-…`) go in the tracker, never in source
