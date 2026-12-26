@@ -15,3 +15,7 @@ coverage.html
 # Built CLI (make gsk)
 bin/
 dist-install/
+/gsk
+
+# Local gsk config
+/.gsk.yaml
